@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>民国南京路广告图鉴 单人探索版</title>
+<style>
+:root{
+  --paper:#f4ecd8; --ink:#2b2620; --ink2:#6b6152;
+  --gold:#b08d3f; --line:#d9cdb0;
+  --set-paper:#e8d5a8;   /* 纸媒 米黄 */
+  --set-outdoor:#5c7a5c; /* 户外 墨绿 */
+  --set-retail:#b0453c;  /* 零售 朱红 */
+  --set-newmedia:#3d4f7a;/* 新媒介 靛蓝 */
+  --fog:#cdc2a8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Songti SC","SimSun","Noto Serif CJK SC",serif;
+  background:var(--paper); color:var(--ink);
+  height:100vh; padding:0; overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer}
+/* 按钮点击动效：按下即时缩小 + 松开向外放大再缩回（纯 CSS，无第三方依赖） */
+button{transition:transform .12s ease}
+button:active:not(:disabled){transform:scale(.94)}
+@keyframes btnPop{0%{transform:scale(1);filter:brightness(1)}45%{transform:scale(1.09);filter:brightness(1.3)}100%{transform:scale(1);filter:brightness(1)}}
+button.pop{animation:btnPop .28s ease-out}
+@keyframes modePop{0%{transform:scale(1);background:var(--ink)}45%{transform:scale(1.07);background:var(--gold)}100%{transform:scale(1);background:var(--ink)}}
+.mode-btn.pop{animation:modePop .34s ease-out}
+@media (prefers-reduced-motion: reduce){button.pop,.mode-btn.pop{animation:none}}
+
+.hidden{display:none !important}
+
+/* ===== 布局：顶栏 + 三栏舞台 + 底部三模块 ===== */
+#app{max-width:1700px;height:100vh;margin:0 auto;padding:0 30px 48px;
+  display:flex;flex-direction:column;overflow:hidden}
+.topbar{position:relative;flex:0 0 auto;height:50px;display:flex;align-items:center;gap:14px;
+  border-bottom:1px solid var(--line);margin-bottom:16px}
+.top-left{display:flex;align-items:center;gap:12px;min-width:0}
+.topbar h1{font-size:19px;letter-spacing:2px;white-space:nowrap}
+.topbar .round-badge{background:var(--ink);color:var(--paper);padding:4px 11px;font-size:14px;letter-spacing:1px;white-space:nowrap}
+.topbar .round-badge.last{background:var(--set-retail)}
+.top-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:16px;letter-spacing:6px;color:var(--ink2);white-space:nowrap;pointer-events:none}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.top-btn{border:1px solid var(--ink);background:#fffdf7;padding:7px 12px;font-size:13px;white-space:nowrap;font-family:inherit;cursor:pointer}
+.top-btn:hover{background:var(--gold);color:#fff}
+.gear-btn{width:34px;height:34px;padding:0;font-size:17px;border-radius:50%;line-height:1}
+.setpills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{font-size:11px;padding:2px 7px;border:1px solid var(--line);background:#fff;color:var(--ink2)}
+.pill.done{color:#fff;border-color:transparent}
+.pill.done.paper{background:var(--set-paper);color:var(--ink)}
+.pill.done.outdoor{background:var(--set-outdoor)}
+.pill.done.retail{background:var(--set-retail)}
+.pill.done.newmedia{background:var(--set-newmedia)}
+
+/* 舞台：左玩家信息 / 中长方形棋盘 / 右已解锁图鉴 */
+.stage{flex:1 1 auto;min-height:0;display:grid;
+  grid-template-columns:200px minmax(0,1fr) 240px;gap:30px;align-items:stretch}
+.left-col,.right-col{display:flex;flex-direction:column;min-height:0;align-self:center;height:76%}
+
+/* 左栏：玩家信息整块 头像 4:5 竖版完整显示 */
+.id-panel{border:1px solid var(--line);background:#fffdf7;
+  padding:16px 14px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;
+  height:100%;box-sizing:border-box;justify-content:center}
+.id-ic{width:100%;max-width:136px;aspect-ratio:4/5;height:auto;margin:0 auto 12px;
+  border:1px solid var(--line);background:#faf6e9;display:flex;align-items:center;justify-content:center;
+  font-size:26px;color:var(--gold);overflow:hidden;flex:0 0 auto}
+.id-ic img{width:100%;height:100%;object-fit:contain;display:block}
+.id-name{font-size:15px;font-weight:bold;letter-spacing:1px;line-height:1.4}
+.id-diff{font-size:11px;color:var(--ink2);margin:4px 0 12px;line-height:1.4}
+.id-stats{border-top:1px solid var(--line);padding-top:10px;width:100%;
+  display:flex;justify-content:space-around;align-items:baseline;font-size:12px;color:var(--ink2)}
+.id-stats b{font-size:19px;color:var(--gold);margin-left:3px}
+.id-prog{width:100%;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;
+  font-size:12px;color:var(--ink2);line-height:1.6}
+.id-prog b{color:var(--gold);font-size:15px}
+.id-prog .setpills{margin-top:8px;justify-content:center}
+.id-change{margin-top:14px;border:1px solid var(--line);background:#fff;padding:5px 12px;font-size:11px;font-family:inherit;cursor:pointer}
+.id-change:hover{border-color:var(--gold)}
+
+/* 右栏：已解锁图鉴 小格描边为组别色 底色为界面主色 */
+.card{background:#fffdf7;border:1px solid var(--line);padding:14px 12px}
+.card h3{font-size:13px;letter-spacing:1px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.wall-panel{height:100%;display:flex;flex-direction:column;box-sizing:border-box;overflow:auto}
+.wall-grid{display:flex;flex-direction:column;gap:14px}
+.wall-row{display:flex;flex-direction:column;gap:6px}
+.wall-lbl{font-size:12px;color:var(--ink2);letter-spacing:1px}
+.wall-slots{display:flex;gap:6px;flex-wrap:wrap}
+.wall-slot{width:34px;height:34px;border:2px solid var(--wc,var(--line));
+  background:#fffdf7;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  font-size:11px;color:var(--ink2)}
+.wall-slot.locked{border:1px dashed var(--line);opacity:.55}
+.wall-slot img{width:100%;height:100%;object-fit:contain;display:block}
+
+/* 棋盘：长方形 整体与格子均为矩形 中心预留底图位 */
+.board-wrap{position:relative;width:100%;height:100%;min-height:0;overflow:hidden}
+.board-center{position:absolute;left:23%;right:23%;top:25%;bottom:25%;
+  border:1px solid var(--line);background:#fffdf7;overflow:hidden}
+.board-bg{position:absolute;inset:0;background-size:100% auto;background-position:center;
+  background-repeat:no-repeat;opacity:.20;pointer-events:none}
+.board-ring{position:absolute;inset:0}
+.tile{
+  position:absolute;width:10.6%;height:10.0%;
+  transform:translate(-50%,-50%);
+  border:2px solid var(--line);background:#fffdf7;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2px;text-align:center;overflow:hidden;
+}
+.tile .idx{position:absolute;top:1px;left:3px;font-size:10px;color:var(--ink2);opacity:.7}
+.tile .nm{font-size:11px;line-height:1.15;margin-top:3px;max-height:2.4em;overflow:hidden}
+.tile .ic{width:58%;height:48%;display:flex;align-items:center;justify-content:center;color:#a99a76;font-size:17px}
+.tile .ic img{width:100%;height:100%;object-fit:contain;display:block}
+.tile.fog{background:#e6ddc6;border-style:dashed;color:var(--ink2)}
+.tile.fog .nm{opacity:.55}
+.tile.fog .ic{filter:grayscale(1) brightness(.75);opacity:.45}
+.tile.fog .glyph{font-size:20px;color:#a99a76;line-height:1}
+.tile.unlocked{border-color:var(--tc,#b08d3f);border-width:2px}
+.tile.celebrated::after{
+  content:"✓";position:absolute;top:0;right:2px;font-size:11px;color:var(--set-outdoor);font-weight:bold;
+}
+.tile.fn{background:#efe7d2;border-color:var(--gold)}
+.tile.t0{background:var(--ink);color:var(--paper);border-color:var(--gold)}
+.tile.t6,.tile.t18{background:#e3ead9;border-color:var(--set-outdoor)}
+.tile.t12{background:#f0e0c8;border-color:var(--gold)}
+.tile.t15{background:#e8dcdc;border-color:var(--set-retail)}
+.token{
+  position:absolute;width:8%;height:8%;
+  transform:translate(-50%,-50%);
+  transition:left .25s ease,top .25s ease;z-index:5;
+  display:flex;align-items:center;justify-content:center;
+  background:none;border:none;box-shadow:none;border-radius:0;
+  color:var(--ink);font-size:21px;pointer-events:none;
+}
+.token img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 3px #fffdf7) drop-shadow(0 0 1px #fffdf7)}
+.center-hint{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  text-align:center;font-size:12px;color:var(--ink2);pointer-events:none;line-height:1.6;
+}
+.center-hint b{display:block;font-size:15px;color:var(--ink);letter-spacing:2px}
+
+/* ===== 底部三模块 ===== */
+.dock{flex:0 0 auto;height:116px;display:grid;
+  grid-template-columns:190px minmax(0,1fr) 300px;gap:14px;margin:16px auto 0;
+  width:min(1080px, calc(100% - 140px));box-sizing:border-box}
+.dock>.card{height:100%;box-sizing:border-box}
+
+/* 玩家状态栏 */
+.dock>.card{padding:10px 12px;border:1px solid var(--line);background:#fffdf7}
+.dock-status{display:flex;align-items:center;gap:9px;overflow:hidden}
+.dock-ic{width:48px;aspect-ratio:4/5;height:auto;flex:0 0 48px;border:1px solid var(--line);
+  background:#faf6e9;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--gold);overflow:hidden}
+.dock-ic img{width:100%;height:100%;object-fit:contain;display:block}
+.dock-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.dock-role{font-size:12px;font-weight:bold;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-info{gap:4px}
+.dock-stat{font-size:11px;color:var(--ink2);display:flex;align-items:center;gap:4px}
+.dock-stat b{font-size:13px;color:var(--gold)}
+.mini-ic{display:inline-flex;width:16px;height:16px;flex:0 0 16px;align-items:center;justify-content:center}
+.mini-ic svg{width:16px;height:16px;display:block}
+
+/* 主操作区 */
+.dock-main{background:#5b4636;color:var(--paper);display:grid;
+  grid-template-columns:108px minmax(0,1fr) 142px;gap:10px;align-items:center;
+  padding:9px 14px;border-radius:2px;box-sizing:border-box;height:100%;border:1px solid #4a382b}
+.dm-left,.dm-right{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
+.dm-label{font-size:11px;letter-spacing:1px;opacity:.85;white-space:nowrap}
+.act-num{font-size:20px;line-height:1;letter-spacing:1px}
+.act-num b{font-size:23px;color:#f0d99a}
+.act-hint{font-size:9px;opacity:.75;text-align:center;line-height:1.3}
+
+/* 一颗骰子 3x3 点阵 面值由 data-face 控制 */
+.die{width:46px;height:46px;flex:0 0 46px;background:#fffdf7;border:2px solid #e8dcc0;
+  border-radius:9px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  padding:5px;gap:1px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.pip{width:8px;height:8px;border-radius:50%;background:#3b2f24;place-self:center;opacity:0}
+.die[data-face="1"] .pip[data-p="5"],
+.die[data-face="2"] .pip[data-p="1"],.die[data-face="2"] .pip[data-p="9"],
+.die[data-face="3"] .pip[data-p="1"],.die[data-face="3"] .pip[data-p="5"],.die[data-face="3"] .pip[data-p="9"],
+.die[data-face="4"] .pip[data-p="1"],.die[data-face="4"] .pip[data-p="3"],.die[data-face="4"] .pip[data-p="7"],.die[data-face="4"] .pip[data-p="9"],
+.die[data-face="5"] .pip[data-p="1"],.die[data-face="5"] .pip[data-p="3"],.die[data-face="5"] .pip[data-p="5"],.die[data-face="5"] .pip[data-p="7"],.die[data-face="5"] .pip[data-p="9"],
+.die[data-face="6"] .pip[data-p="1"],.die[data-face="6"] .pip[data-p="3"],.die[data-face="6"] .pip[data-p="4"],.die[data-face="6"] .pip[data-p="6"],.die[data-face="6"] .pip[data-p="7"],.die[data-face="6"] .pip[data-p="9"]{opacity:1}
+@keyframes dieTumble{0%{transform:rotate(-10deg) scale(.93)}50%{transform:rotate(10deg) scale(1.07)}100%{transform:rotate(-10deg) scale(.93)}}
+.die.rolling{animation:dieTumble .12s linear infinite}
+@keyframes dieLand{0%{transform:scale(1.22)}60%{transform:scale(.94)}100%{transform:scale(1)}}
+.die.settled{animation:dieLand .3s ease-out}
+
+/* 红色主按钮 点击变色 + 缩放回弹 */
+.roll-main{height:60px;width:100%;background:var(--set-retail);color:#fff;border:none;border-radius:2px;
+  font-size:18px;letter-spacing:3px;font-family:inherit;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.roll-main small{display:block;font-size:10px;letter-spacing:0;opacity:.9;margin-top:3px;font-weight:normal}
+.roll-main:not(:disabled):hover{background:#c2544a}
+.roll-main:disabled{background:#7c6a5b;cursor:not-allowed}
+@keyframes rollPop{0%{transform:scale(1);background:#b0453c}45%{transform:scale(1.07);background:#d87366}100%{transform:scale(1);background:#b0453c}}
+.roll-main.pop{animation:rollPop .3s ease-out}
+@media (prefers-reduced-motion: reduce){.roll-main.pop,.die.rolling,.die.settled{animation:none}}
+
+.re-btn{width:100%;background:#fffdf7;color:var(--ink);border:1px solid var(--gold);
+  padding:5px 4px;font-size:11px;letter-spacing:.5px;font-family:inherit}
+.re-btn:hover{background:#fff7e2}
+
+/* 道具区：文案沿用旧版 名称 / 作用 / 灵感值 */
+.dock-items{display:flex;flex-direction:column}
+.dock-items h3{font-size:11px;padding-bottom:5px;margin-bottom:6px}
+.dock-items .item-grid{flex:1;min-height:0;gap:6px}
+.dock-items .item-card{min-height:0;height:100%;gap:1px;padding:3px 2px;
+  border:1px solid var(--line);background:#faf6e9}
+.dock-items .item-card.owned{background:#fffdf7;border:1px solid var(--gold)}
+.dock-items .item-card .item-ic{width:27px;height:27px;flex:0 0 27px;font-size:15px}
+.dock-items .item-card .item-name{font-size:10px}
+.dock-items .item-card .item-cost{font-size:9px}
+.dock-items .item-card .item-desc{font-size:9px;line-height:1.25}
+.dock-items .item-card .item-state{font-size:9px}
+.dock-items .item-badge{font-size:8px}
+.dock-items .hint{font-size:10px;margin-top:4px !important}
+
+@media(max-width:1180px){
+  .stage{grid-template-columns:180px minmax(0,1fr) 210px;gap:18px}
+  .dock{grid-template-columns:170px minmax(0,1fr) 270px;gap:12px;width:calc(100% - 40px)}
+  .dock-main{grid-template-columns:110px minmax(0,1fr) 140px;padding:10px}
+  .top-center{font-size:13px;letter-spacing:3px}
+}
+@media(max-width:900px){
+  #app{height:auto;overflow:visible;padding-bottom:16px}
+  body{height:auto;overflow:auto}
+  .topbar{position:static}
+  .top-center{display:none}
+  .stage{grid-template-columns:1fr}
+  .left-col,.right-col{height:auto;align-self:auto}
+  .board-wrap{height:min(72vw,620px)}
+  .dock{grid-template-columns:1fr;height:auto;gap:12px;margin-top:14px;width:100%}
+  .dock>.card,.dock-main{height:auto;min-height:150px}
+}
+
+.hint{font-size:12px;color:var(--ink2);line-height:1.6}
+.hint.clickable{cursor:pointer;border:1px dashed var(--line);padding:6px 8px;background:#fdf8ea}
+.hint.clickable:hover{border-color:var(--gold);color:var(--ink)}
+/* 身份选择按钮 */
+.role-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;
+  border:1px solid var(--line);background:#fff;padding:9px 11px;font-size:13px;text-align:left}
+.role-btn:hover{border-color:var(--gold);background:#fdf8ea}
+.role-btn .cost{font-size:11px;color:var(--gold);white-space:nowrap}
+.role-btn .cnt{font-size:11px;color:var(--ink2)}
+
+/* ===== 道具卡片：三张常驻 =====
+   未获得 = 雾态（灰度 / 降亮 / 虚线），已持有 = 明亮清晰（实线金边）
+   参照棋盘迷雾格与已解锁格的对比；全部静态，无过渡动画 */
+.item-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.item-card{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
+  min-height:140px;padding:9px 4px 7px;text-align:center;font-family:inherit;
+  border:1px dashed var(--line);background:#e6ddc6;color:var(--ink2);
+}
+.item-card .item-ic{
+  width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+  font-size:23px;color:#a99a76;line-height:1;flex:0 0 52px;
+}
+.item-card .item-ic img{width:100%;height:100%;object-fit:contain;display:block}
+.item-card .item-name{font-size:12px;font-weight:bold;letter-spacing:.5px;line-height:1.2}
+.item-card .item-cost{font-size:11px;color:var(--gold);line-height:1.2}
+.item-card .item-desc{font-size:10px;line-height:1.35;color:var(--ink2);word-break:break-all}
+.item-card .item-state{font-size:10px;line-height:1.25;margin-top:auto}
+.item-badge{position:absolute;top:3px;right:4px;font-size:9px;padding:0 3px;border:1px solid var(--gold);color:var(--gold);background:#fffdf7}
+.item-card.locked{opacity:.68;filter:grayscale(.5)}
+.item-card.locked .item-ic{filter:grayscale(1) brightness(.85);opacity:.55}
+.item-card.locked .item-state{color:var(--ink2)}
+.item-card.owned{opacity:1;filter:none;background:#fffdf7;border:2px solid var(--gold);color:var(--ink);box-shadow:0 1px 3px rgba(43,38,32,.12)}
+.item-card.owned .item-ic{filter:none;opacity:1;color:var(--ink)}
+.item-card.owned .item-cost{font-weight:bold}
+.item-card.owned .item-state{color:var(--set-outdoor)}
+.item-card:disabled{cursor:not-allowed}
+.item-card:not(:disabled):hover{border-color:var(--gold)}
+.item-card.owned:not(:disabled):hover{background:#fff7e2}
+
+/* ===== 日志 ===== */
+.log{max-height:210px;overflow-y:auto;font-size:12px;line-height:1.7}
+.log div{padding:2px 0;border-bottom:1px dotted #e3dac4}
+.log .t{color:var(--gold);margin-right:5px}
+
+/* ===== 大封面页（欢迎页之前） ===== */
+.modal.cover-modal{max-width:980px;width:94vw;padding:0;overflow:hidden;
+  max-height:calc(100vh - 32px);overflow-y:auto}
+.cover-hero{min-height:min(30vh,240px);background:#e6ddc6;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;border-bottom:2px solid var(--ink)}
+.cover-hero.has-img{display:block}
+/* 完整显示封面原图比例，不裁切；1840×854 这类超宽横图也能全幅呈现 */
+.cover-hero img{width:100%;height:auto;display:block}
+.cover-ph{text-align:center;color:var(--ink2);line-height:1.9}
+.cover-ph b{display:block;font-size:24px;color:var(--ink);letter-spacing:6px}
+.cover-bottom{padding:16px 24px 22px;text-align:center}
+.cover-bottom h1{font-size:29px;letter-spacing:8px;margin-bottom:4px}
+.cover-bottom .slogan{font-size:13px;color:var(--ink2);margin-bottom:16px}
+.mode-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.mode-btn{flex:1 1 230px;max-width:310px;border:2px solid var(--ink);background:var(--ink);
+  color:var(--paper);padding:16px 12px;font-size:17px;letter-spacing:3px;font-family:inherit;cursor:pointer}
+.mode-btn small{display:block;font-size:11px;letter-spacing:0;opacity:.85;margin-top:6px;font-weight:normal}
+.mode-btn:hover{background:var(--gold)}
+
+/* ===== 图鉴浏览 ===== */
+.modal.gallery-modal{max-width:1100px;width:min(1100px, calc(100vw - 100px));
+  flex:0 0 auto;margin:auto;max-height:86vh;overflow-y:auto;padding:26px 34px}
+.gal-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.gal-group{grid-column:1/-1;font-size:14px;letter-spacing:2px;border-bottom:1px solid var(--line);
+  padding:10px 0;margin-top:20px;margin-bottom:4px}
+.gal-group:first-child{margin-top:4px}
+.gal-flip{position:relative;height:186px;perspective:900px;cursor:pointer}
+.gal-flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.3,.8,.4,1)}
+.gal-flip.flipped .gal-flip-in{transform:rotateY(180deg)}
+.gal-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:1px solid var(--line);background:#fffdf7;padding:13px 9px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden}
+.gal-face.back{transform:rotateY(180deg);justify-content:flex-start;text-align:left;align-items:stretch;padding:10px;gap:6px}
+/* 卡面图标：固定高度、等比缩放居中，避免原图撑满卡片把名称挤掉 */
+.g-ic{flex:0 0 92px;width:100%;height:92px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.g-ic img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.g-nm{font-size:11px;line-height:1.35;font-weight:bold;color:var(--ink);
+  max-width:100%;max-height:2.7em;overflow:hidden;text-align:center;word-break:break-all}
+.g-tag{font-size:10px;line-height:1.2;color:var(--ink2)}
+.gal-flip.got .gal-face.front{border-color:var(--gold)}
+.gal-flip:hover .gal-face.front{border-color:var(--gold);background:#fff7e2}
+.gal-back-ttl{font-size:12px;font-weight:bold;color:var(--ink)}
+.gal-back-body{font-size:11px;line-height:1.55;color:var(--ink);overflow-y:auto;max-height:112px}
+.gal-back-src{font-size:10px;color:var(--ink2);border-top:1px dotted var(--line);padding-top:5px;margin-top:auto}
+@media (prefers-reduced-motion: reduce){.gal-flip-in{transition:none}}
+.log-list{max-height:58vh;overflow-y:auto;font-size:12px;line-height:1.8}
+.log-list div{padding:2px 0;border-bottom:1px dotted #e3dac4}
+.log-list .t{color:var(--gold);margin-right:5px}
+
+/* ===== 弹层 ===== */
+/* ===== 欢迎页 ===== */
+.modal.welcome{max-width:720px;padding:0}
+.cover-box{width:100%;height:230px;border-bottom:2px solid var(--ink);background:#e6ddc6;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.cover-box img{width:100%;height:100%;object-fit:cover;display:block}
+.cover-ph{text-align:center;color:var(--ink2);line-height:1.9}
+.cover-ph b{display:block;font-size:22px;color:var(--ink);letter-spacing:6px}
+.welcome-body{padding:20px 24px}
+.welcome-body h1{font-size:26px;letter-spacing:5px;text-align:center;margin-bottom:4px}
+.welcome-body .lead{text-align:center;font-size:13px;color:var(--ink2);margin-bottom:16px;line-height:1.8}
+.rules{border:1px solid var(--line);background:#fffdf7;padding:12px 16px;margin-bottom:14px}
+.rules h4{font-size:13px;letter-spacing:2px;margin-bottom:8px;border-bottom:1px dotted var(--line);padding-bottom:5px}
+.rules ol{margin-left:18px;font-size:13px;line-height:1.95;color:var(--ink2)}
+.rules ol b{color:var(--ink)}
+.arch-line{font-size:12px;color:var(--ink2);margin-bottom:12px;text-align:center}
+
+.mask{position:fixed;inset:0;background:rgba(43,38,32,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:26px}
+.modal{background:var(--paper);border:2px solid var(--ink);max-width:460px;width:100%;padding:18px;box-shadow:6px 6px 0 rgba(43,38,32,.25)}
+.modal.wide{max-width:620px}
+.modal h2{font-size:18px;letter-spacing:1px;margin-bottom:4px}
+.modal .sub{font-size:12px;color:var(--ink2);margin-bottom:12px}
+.modal p{font-size:14px;line-height:1.8}
+.modal .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.mbtn{border:1px solid var(--ink);background:#fff;padding:8px 16px;font-size:14px}
+.mbtn.pri{background:var(--ink);color:var(--paper)}
+.mbtn.pri:hover{background:var(--gold)}
+.mbtn:disabled{opacity:.4;cursor:not-allowed}
+
+/* 卡牌 */
+/* ===== 卡牌翻面（3D，静态切换兜底，无 JS 动画库） ===== */
+.flip{position:relative;width:100%;min-height:300px;perspective:1200px;margin:10px 0}
+.flip-in{position:relative;width:100%;min-height:300px;transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.3,.8,.4,1)}
+.flip.flipped .flip-in{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:2px solid var(--tc,var(--gold));background:#fffdf7;padding:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto}
+.flip-back{gap:10px}
+.flip-back .bk-title{font-size:20px;letter-spacing:4px;color:var(--ink)}
+.flip-back .bk-sub{font-size:12px;color:var(--ink2);letter-spacing:2px}
+.flip-back .bk-seal{width:64px;height:64px;border:2px solid var(--tc,var(--gold));border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--tc,var(--gold))}
+.flip-front{transform:rotateY(180deg);justify-content:flex-start;text-align:left;align-items:stretch}
+.flip-front .ff-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.flip-front .ff-ic{width:92px;height:92px;flex:0 0 92px;border:1px solid var(--tc,var(--gold));
+  display:flex;align-items:center;justify-content:center;font-size:22px;color:#a99a76;background:#faf6e9}
+.flip-front .ff-ic img{width:100%;height:100%;object-fit:contain}
+.flip-front .ff-txt{flex:1;min-width:0}
+.flip-front .ff-body{font-size:13px;line-height:1.8;color:var(--ink)}
+.flip-front .ff-src{font-size:11px;color:var(--ink2);margin-top:auto;border-top:1px dotted var(--line);padding-top:7px}
+/* 史料影像：纯文字入口 无按钮外观 点击/悬停变色 */
+.src-link{color:var(--ink2);cursor:pointer;border:0;background:none;padding:0;
+  font:inherit;letter-spacing:1px;transition:color .12s}
+.src-link:hover,.src-link:active,.src-link.on{color:var(--set-retail);text-decoration:underline}
+.gal-back-src .src-link{font-size:10px}
+/* 史料影像弹层：盖在当前弹层之上 关闭后原卡牌与事件绑定完好 */
+.modal{position:relative}
+.src-layer{position:fixed;inset:0;z-index:120;background:rgba(28,24,20,.82);
+  display:flex;align-items:center;justify-content:center;padding:24px;cursor:pointer}
+.src-in{background:#fffdf7;border:1px solid var(--line);max-width:min(760px,92vw);width:100%;
+  max-height:88vh;overflow:auto;padding:18px 20px;text-align:center;cursor:default}
+.src-ttl{font-size:15px;font-weight:bold;letter-spacing:1px;margin-bottom:12px}
+.src-img{min-height:120px;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:12px}
+.src-img img{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;object-fit:contain;
+  border:1px solid var(--line)}
+.src-cap{font-size:11px;color:var(--ink2);margin-top:10px;line-height:1.6}
+.src-close{font-size:10px;color:var(--ink2);margin-top:12px;letter-spacing:1px}
+/* 存档码与分享的极简引导 */
+.arch-guide{font-size:11px;line-height:1.7;color:var(--ink2);margin-bottom:8px;letter-spacing:.5px}
+@media (prefers-reduced-motion: reduce){.flip-in{transition:none}}
+/* 卡背底图：整面铺一张静态图，原有文字与印章叠在图上 */
+.flip-back.has-bg{background-size:cover;background-position:center;background-repeat:no-repeat}
+.flip-back.has-bg .bk-title,
+.flip-back.has-bg .bk-sub,
+.flip-back.has-bg .hint{background:rgba(255,253,247,.86);padding:3px 10px;border-radius:3px}
+.flip-back.has-bg .bk-seal{background:rgba(255,253,247,.9)}
+.flip-back .bk-seal.seal-hidden{display:none}
+.flip-back .bk-seal img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+
+.cardface{display:grid;grid-template-columns:150px 1fr;gap:14px}
+@media(max-width:560px){.cardface{grid-template-columns:1fr}}
+.cardimg{
+  width:150px;height:150px;border:2px solid var(--tc,#b08d3f);background:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink2);text-align:center;padding:6px;
+}
+.cardimg img{width:100%;height:100%;object-fit:contain}
+.cardtxt{font-size:13px;line-height:1.75}
+.cardtxt .src{font-size:11px;color:var(--ink2);margin-top:8px;border-top:1px dotted var(--line);padding-top:6px}
+.tag{display:inline-block;font-size:11px;color:#fff;background:var(--tc,#b08d3f);padding:1px 7px;margin-bottom:6px}
+.tag.paper{background:var(--set-paper);color:var(--ink)}
+.tag.outdoor{background:var(--set-outdoor)}
+.tag.retail{background:var(--set-retail)}
+.tag.newmedia{background:var(--set-newmedia)}
+
+/* 祝贺场景：宽版面（约为棋盘 5/7），场景图区 4:3 完整铺满不裁切 */
+/* 棋盘边长 ≈ 100vh−88px；本弹窗内容宽取其 5/7（+40px 为 modal 自身的 padding/border） */
+.modal.wide.celeb-modal{max-width:620px;
+  width:min(620px, calc((100vh - 88px) * 0.7143 + 40px));
+  max-height:calc(100vh - 32px);overflow-y:auto}
+.celeb{border:3px solid var(--tc);background:var(--tc);padding:3px;width:100%;box-sizing:border-box}
+.celeb-in{background:var(--paper);padding:20px 22px;text-align:center}
+.celeb-in .sceneimg{width:100%;aspect-ratio:4/3;height:auto;
+  background:rgba(255,255,255,.5);border:1px dashed var(--tc);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:var(--ink2);margin-bottom:14px;overflow:hidden}
+.celeb-in .sceneimg img{display:block;width:100%;height:100%;object-fit:contain}
+.celeb-in .sceneimg.has-img{border:1px solid var(--tc);background:var(--paper)}
+.celeb-in .sceneimg.scene-fallback{background:var(--tc);border:1px solid var(--tc);color:#fff;
+  font-size:24px;letter-spacing:6px;font-weight:bold}
+.celeb-in h2{font-size:27px;letter-spacing:4px;margin-bottom:10px}
+.celeb-in p{font-size:16px;line-height:1.85;color:var(--ink2)}
+.celeb-in .hint{font-size:12px}
+.celeb-in .mbtn{font-size:15px;padding:10px 26px}
+
+/* 结算页 */
+.wall{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 14px}
+@media(max-width:560px){.wall{grid-template-columns:repeat(2,1fr)}}
+.wgroup{border:1px solid var(--line);padding:8px;background:#fff}
+.wgroup h4{font-size:12px;margin-bottom:6px;letter-spacing:1px}
+.wgroup .slot{display:inline-block;width:26px;height:26px;margin:2px;border:1px solid var(--line);background:#f0ead9;
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#a99a76}
+.wgroup .slot.got{background:var(--tc);color:#fff;border-color:var(--tc)}
+.wgroup .note{font-size:11px;color:var(--ink2);margin-top:5px;line-height:1.5}
+.stat{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+.stat .v{font-weight:bold;color:var(--gold)}
+.stat .full{grid-column:1/-1;font-size:12px;color:var(--ink2);border-top:1px dotted var(--line);padding-top:6px;margin-top:4px}
+
+/* 调试面板 */
+/* ===== 结算页放大版：2×2 组，每卡显示图标 + 名称 ===== */
+.mask>.modal.final-modal{max-width:none !important;
+  width:min(1560px, calc(100vw - 56px));max-height:calc(100vh - 56px);
+  flex:0 0 auto;margin:auto;overflow-y:auto;padding:30px 42px}
+.final-modal h2.final-title{font-size:30px;letter-spacing:6px;text-align:center;margin-bottom:2px}
+.final-modal .final-sub{text-align:center;font-size:13px;color:var(--ink2);margin-bottom:16px;line-height:1.8}
+.wall.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:20px 0 24px}
+@media(max-width:900px){.wall.big{grid-template-columns:1fr}}
+.wgroup.big{padding:20px 24px;background:#fffdf7;border:2px solid var(--line)}
+.wgroup.big h4{font-size:17px;letter-spacing:2px;margin-bottom:15px;padding-bottom:10px;border-bottom:1px dotted var(--line)}
+.wslots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.wslot{height:158px;border:2px solid var(--line);background:#f0ead9;color:#a99a76;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 3px;text-align:center}
+.wslot .wic{width:88px;height:88px;display:flex;align-items:center;justify-content:center;font-size:26px;opacity:.55}
+.wslot .wic img{width:100%;height:100%;object-fit:contain;display:block}
+.wslot .wnm{font-size:13px;line-height:1.35;word-break:break-all}
+.wslot.got{background:#fff;border-color:var(--tc);color:var(--ink)}
+.wslot.got .wic{opacity:1}
+.wslot.got .wnm{color:var(--ink);font-weight:bold}
+.wgroup.big .note{font-size:12px;color:var(--ink2);margin-top:10px;line-height:1.6}
+.final-stat{display:grid;grid-template-columns:1fr auto;gap:9px 24px;font-size:16px;
+  border-top:2px solid var(--ink);padding-top:18px;margin-top:6px}
+.final-stat .v{font-weight:bold;color:var(--gold);font-size:18px}
+.final-stat .full{grid-column:1/-1;font-size:13px;color:var(--ink2);line-height:1.8;
+  border-top:1px dotted var(--line);padding-top:9px;margin-top:6px}
+.arch-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  border:1px dashed var(--gold);background:#fdf8ea;padding:13px 16px;margin-bottom:18px;font-size:13px}
+.arch-bar b{color:var(--gold);font-size:17px}
+.arch-bar button{font-size:11px;border:1px solid var(--line);background:#fff;padding:4px 9px}
+.arch-miss{font-size:11px;color:var(--ink2);line-height:1.6;margin-top:4px}
+/* 存档码：跨设备 / 发给别人 */
+.arch-code{border:1px dashed var(--gold);background:#fdf8ea;padding:14px 16px;margin-bottom:18px}
+.arch-code-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+.arch-code-row label{font-size:11px;color:var(--ink2);flex:0 0 100%;letter-spacing:1px}
+.arch-code input{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:6px 8px;
+  border:1px solid var(--line);background:#fff;flex:1;min-width:140px}
+.arch-code input[readonly]{color:var(--gold);font-weight:bold;letter-spacing:1px}
+.arch-code .mbtn{padding:6px 10px;font-size:12px}
+.arch-tip{font-size:11px;color:var(--ink2);line-height:1.6}
+.arch-tip.ok{color:var(--set-outdoor);font-weight:bold}
+.arch-tip.bad{color:#b0453c;font-weight:bold}
+.wslot.fresh{position:relative}
+.wslot.fresh::after{content:'新';position:absolute;top:2px;right:3px;font-size:9px;
+  background:var(--set-retail);color:#fff;padding:0 3px;line-height:1.5}
+
+
+#dbg{position:fixed;top:58px;right:16px;z-index:90;background:#fff;border:1px solid var(--ink);
+  font-size:11px;width:290px;box-shadow:0 4px 14px rgba(43,38,32,.28)}
+#dbg .dbg-hd{padding:6px 9px;background:var(--ink);color:var(--paper);letter-spacing:1px;font-size:11px}
+#dbg pre{padding:8px 9px;max-height:230px;overflow:auto;white-space:pre-wrap;line-height:1.5;font-family:ui-monospace,Menlo,monospace}
+#dbg .acts{display:flex;gap:5px;padding:0 9px 9px;flex-wrap:wrap}
+#dbg .acts button{border:1px solid var(--line);background:#fff;padding:3px 7px;font-size:11px}
+#err{position:fixed;left:10px;bottom:10px;z-index:70;max-width:420px;background:#b0453c;color:#fff;padding:8px 11px;font-size:12px;line-height:1.6;display:none}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <div class="top-left">
+      <h1>民国南京路广告图鉴</h1>
+      <span class="round-badge" id="roundBadge">第 1 / 12 回合</span>
+    </div>
+    <div class="top-center">民国·上海南京路</div>
+    <div class="top-right">
+      <button class="top-btn" id="galleryBtn">图鉴浏览</button>
+      <button class="top-btn" id="logBtn">本局流水</button>
+      <button class="top-btn gear-btn" id="gearBtn" title="调试面板">⚙</button>
+    </div>
+  </div>
+
+  <div class="stage">
+
+    <!-- 左栏：玩家信息 -->
+    <div class="left-col">
+      <div class="id-panel" id="idPanel">
+        <div class="id-ic" id="idIc">身</div>
+        <div class="id-name" id="idName">尚未选择身份</div>
+        <div class="id-diff" id="idDiff"></div>
+        <div class="id-stats">
+          <span>灵感<b id="insp">0</b></span>
+          <span>图鉴<b id="cardCnt">0</b>/19</span>
+        </div>
+        <div class="id-prog">
+          累计图鉴 <b id="archMini">0</b> / 19
+          <div class="setpills" id="setPills"></div>
+        </div>
+        <button class="id-change" id="idChange">更换身份</button>
+      </div>
+    </div>
+
+    <!-- 中栏：长方形棋盘 中心预留底图位 -->
+    <div class="board-wrap">
+      <div class="board-center"><div class="board-bg" id="boardBg"></div></div>
+      <div class="board-ring" id="ring"></div>
+      <div class="token" id="token"></div>
+      <div class="center-hint" id="centerHint"></div>
+    </div>
+
+    <!-- 右栏：已解锁图鉴 -->
+    <div class="right-col">
+      <div class="card wall-panel">
+        <h3>已解锁图鉴</h3>
+        <div class="wall-grid" id="wallGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部三模块 -->
+  <div class="dock">
+
+    <div class="card dock-status">
+      <div class="dock-ic" id="dockIc">身</div>
+      <div class="dock-info">
+        <div class="dock-role" id="dockRole">尚未选择身份</div>
+        <div class="dock-stat"><span class="mini-ic coin"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#c8992e" stroke="#8a651a" stroke-width="1.5"/><text x="12" y="16" text-anchor="middle" font-size="11" fill="#fff" font-family="serif">¥</text></svg></span>灵感 <b id="dockInsp">0</b></div>
+        <div class="dock-stat"><span class="mini-ic book"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="4" width="18" height="16" rx="2" fill="#fffdf7" stroke="#8a651a" stroke-width="2"/><path d="M9 4v16M12 9h6M12 13h6" stroke="#8a651a" stroke-width="1.4" fill="none"/></svg></span>图鉴 <b id="dockCards">0/19</b></div>
+      </div>
+    </div>
+
+    <div class="dock-main">
+      <div class="dm-left">
+        <div class="dm-label">本次骰子点数</div>
+        <div class="die" id="die" data-face="6"><i class="pip" data-p="1"></i><i class="pip" data-p="2"></i><i class="pip" data-p="3"></i><i class="pip" data-p="4"></i><i class="pip" data-p="5"></i><i class="pip" data-p="6"></i><i class="pip" data-p="7"></i><i class="pip" data-p="8"></i><i class="pip" data-p="9"></i></div>
+      </div>
+      <button class="roll-main" id="rollBtn">掷骰子 ▶<small>点击开始本回合</small></button>
+      <div class="dm-right">
+        <div class="dm-label">本回合行动次数</div>
+        <div class="act-num"><b id="actCount">0</b> / <span id="actTotal">2</span></div>
+        <button class="re-btn hidden" id="reBtn">再探一次</button>
+        <div class="act-hint" id="actHint">解锁后直接掷骰继续</div>
+      </div>
+    </div>
+
+    <div class="card dock-items">
+      <h3>道具（持有 <span id="itemCnt">0</span>/3）</h3>
+      <div class="item-grid" id="itemGrid"></div>
+      <div class="hint" id="itemHint" style="margin-top:6px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 通用弹层 -->
+<div class="mask hidden" id="mask"><div class="modal" id="modal"></div></div>
+
+<!-- 调试面板：顶栏齿轮按钮控制 -->
+<div id="dbg" class="hidden">
+  <div class="dbg-hd">调试面板</div>
+  <pre id="dbgPre"></pre>
+  <div class="acts">
+    <button data-jump="1">跳格→1</button>
+    <button data-jump="11">跳格→11</button>
+    <button data-jump="15">跳格→15(事件)</button>
+    <button data-jump="23">跳格→23</button>
+    <button id="dbgFill">填满当前套组</button>
+    <button id="dbgInsp">+10灵感</button>
+    <button id="dbgEnd">跳到第12回合</button>
+    <button id="dbgReset">重开</button>
+  </div>
+</div>
+
+
+<div id="err"></div>
+
+<script>
+"use strict";
+/* 页面源码快照：导出「带进度的网页」时注入存档码用 */
+const SELF_HTML = document.documentElement.outerHTML;
+/* =========================================================
+   民国南京路广告图鉴 第一版骨架
+   - 24 格环形 / 掷骰移动 / 踩到即解锁 / 灵感值 / 12 回合
+   - 卡牌文案为占位，等正式文案替换 CARDS 里的 text/source
+   - 图片接口已就绪，assets/ 里缺图自动降级为色块，不会白屏
+   ========================================================= */
+
+/* ---------- 素材接口：换图只改这里，缺图自动降级 ---------- */
+/* 分享版网页 / 分享包里的 game.html 由导出功能自动生成，无需手工改这里 */
+const DEFAULT_ARCHIVE_CODE = '';
+const DEFAULT_INSP = null;
+
+const ITEM_ICON_NAME = { lottery:'icon_lottery', rickshaw:'icon_rickshaw', extraPage:'icon_ad' };
+const pad2 = n => String(n).padStart(2,'0');
+const ASSETS = {
+  roleIcon: role => `assets/role_${ROLE_ICON_KEY[role]||'default'}.png`,
+  roleIconList: role => {
+    const k=ROLE_ICON_KEY[role]||'default', b='assets/role_'+k;
+    return [b+'.png', b+'.jpg', b+'.jpeg', b+'.webp', b+'.svg', 'assets/role_icon.png'];
+  },
+  cardIcon: id => `assets/card_${pad2(id)}.png`,
+  cardIconList: id => [`assets/card_${pad2(id)}.png`, `assets/card_${pad2(id)}.svg`],
+  tileIcon: id => `assets/tile_${pad2(id)}.png`,
+  // 棋盘格子图标：格号 ≠ 卡号。格 6 / 12 / 15 / 18 是功能格，不产卡，
+  // 从格 7 起格号就比卡号大 1，越往后差得越多，用格号取 card_XX 会整体错位。
+  // 兼容两种正式素材命名：按格号 tile_XX.png/svg，或按卡号 card_XX.png。
+  // 最后回退到自带的 card_<卡号>.svg 占位（单色剪影，对应正确卡号）。
+  tileIconList: t => {
+    const g = pad2(t.id);
+    if (!t.card) return [`assets/tile_${g}.png`, `assets/tile_${g}.svg`];
+    const c = pad2(t.card);
+    return [`assets/tile_${g}.png`, `assets/tile_${g}.svg`,
+            `assets/card_${c}.png`, `assets/card_${c}.svg`];
+  },
+  pieceIcon: role => [`assets/piece_${ROLE_ICON_KEY[role]||'default'}.png`,
+                      `assets/piece_${ROLE_ICON_KEY[role]||'default'}.svg`,
+                      'assets/piece.svg', 'assets/piece.png'],
+  cardBack: 'assets/card_back.png',
+  // 卡背整面底图（新增）：专用名优先；缺则回退用 card_back.png 当整张底图
+  cardBackBgList: () => ['assets/card_back_bg.png','assets/card_back_bg.jpg',
+                        'assets/card_back_bg.jpeg','assets/card_back_bg.webp','assets/card_back_bg.svg'],
+  // 事件卡图：E1—E6，缺图降级为色块 + 「事」字
+  eventIcon: id => [`assets/event_${id}.png`,`assets/event_${id}.svg`,
+                    `assets/event_${id}.jpg`,`assets/event_${id}.jpeg`],
+  // 封面：png / jpg / jpeg / webp / svg 任一命名都认，按此顺序取第一个存在的
+  coverList: () => ['assets/cover.png','assets/cover.jpg','assets/cover.jpeg',
+                    'assets/cover.webp','assets/cover.svg'],
+  boardBgList: () => ['assets/board_bg.png','assets/board_bg.jpg',
+                      'assets/board_bg.jpeg','assets/board_bg.webp','assets/board_bg.svg'],
+  sourceImg: id => {
+    const b='assets/source_'+pad2(id);
+    return [b+'.png', b+'.jpg', b+'.jpeg', b+'.webp', b+'.svg'];
+  },
+  // 道具图标依次尝试：svg → png → 旧 icons 命名；全缺显示汉字占位
+  itemIcon: k => [`assets/item_${k}.svg`, `assets/item_${k}.png`,
+                  `assets/icons/${ITEM_ICON_NAME[k]}.svg`, `assets/icons/${ITEM_ICON_NAME[k]}.png`],
+  // 祝贺场景：每组两张（里程碑 / 完全集齐），共 8 张。
+  // 命名 set_<组>_mile.png 与 set_<组>_full.png；完全集齐兼容旧名 set_<组>.png。
+  setScene: (setName, kind) => {
+    const key = {"纸媒":"paper","户外":"outdoor","零售":"retail","新媒介":"newmedia"}[setName] || 'default';
+    const base = 'assets/set_' + key;
+    if(kind === 'mile') return [base+'_mile.png', base+'_mile.svg', base+'_mile.jpg'];
+    return [base+'_full.png', base+'_full.svg', base+'_full.jpg',
+            base+'.png',      base+'.svg',      base+'.jpg'];
+  }
+};
+/* 单文件版：导出的网页若内嵌了素材字节，把所有 assets/xxx 路径换成 data URI。
+   一处包装覆盖 ASSETS 的字符串成员与返回字符串/数组的函数成员，
+   卡牌、格子、封面、卡背、道具、祝贺场景、棋盘底纹全部生效。 */
+(function(){
+  const E = window.EMBED_ASSETS;
+  if(!E || typeof E !== 'object') return;
+  const one = u => (typeof u === 'string' && Object.prototype.hasOwnProperty.call(E,u)) ? E[u] : u;
+  const val = v => Array.isArray(v) ? v.map(one) : one(v);
+  Object.keys(ASSETS).forEach(k=>{
+    if(typeof ASSETS[k] === 'function'){ const f=ASSETS[k]; ASSETS[k] = (...a)=>val(f(...a)); }
+    else ASSETS[k] = one(ASSETS[k]);
+  });
+})();
+const ROLE_ICON_KEY = {'报馆经理':'paper','月份牌画师':'calendar','百货公司广告部':'dept','路牌公司':'outdoor'};
+const SET_COLOR = { "纸媒":"var(--set-paper)", "户外":"var(--set-outdoor)",
+                    "零售":"var(--set-retail)", "新媒介":"var(--set-newmedia)" };
+const SET_CLASS = { "纸媒":"paper", "户外":"outdoor", "零售":"retail", "新媒介":"newmedia" };
+
+/* 图片存在性缓存：true=可用, false=缺失（缺失不再重复请求） */
+const imgOK = {};
+function tryImg(url, cb){
+  // 单文件版：素材已全部内嵌，没出现在映射里的 assets/ 候选路径必然不存在，
+  // 直接判缺失，不再发本地/网络请求（否则会有几十个 404 探测）
+  if (window.EMBED_ASSETS && typeof url==='string' && url.indexOf('assets/')===0
+      && !Object.prototype.hasOwnProperty.call(window.EMBED_ASSETS, url)) {
+    imgOK[url]=false; return cb(false);
+  }
+  if (imgOK[url] !== undefined) return cb(imgOK[url]);
+  const im = new Image();
+  im.onload  = () => { imgOK[url]=true;  cb(true); };
+  im.onerror = () => { imgOK[url]=false; cb(false); };
+  im.src = url;
+}
+/* 依次尝试多个候选路径，返回第一个可用的 url；全失败返回 null */
+function tryImgList(urls, cb, i){
+  if(i===undefined) i=0;
+  if(i>=urls.length) return cb(null);
+  tryImg(urls[i], ok => ok ? cb(urls[i]) : tryImgList(urls, cb, i+1));
+}
+/* 多候选版本：依次尝试 png / svg / 卡牌图，全缺显示中性占位符（不再用名称首字） */
+function imgOrFallbackList(urls, fallbackText, color, className){
+  const box = document.createElement('div');
+  box.className = className || '';
+  if (color) box.style.setProperty('--tc', color);
+  const im = document.createElement('img');
+  im.alt = fallbackText; im.style.visibility = 'hidden';
+  box.appendChild(im);
+  tryImgList(urls, url => {
+    if (url){ im.src = url; im.style.visibility = 'visible'; }
+    else { box.textContent = fallbackText; }
+  });
+  return box;
+}
+/* 生成一个 <img> 或降级为色块节点 */
+function imgOrFallback(url, fallbackText, color, className){
+  const box = document.createElement('div');
+  box.className = className || '';
+  if (color) box.style.setProperty('--tc', color);
+  tryImg(url, ok => {
+    if (ok){
+      const i = document.createElement('img');
+      i.src = url; i.alt = fallbackText;
+      box.appendChild(i);
+    } else {
+      box.textContent = fallbackText;
+    }
+  });
+  return box;
+}
+
+/* ---------- 棋盘数据：格号 0-23，card 为该格产出的卡号（功能格为 null） ---------- */
+/* ---------- 累计图鉴：跨局继续 + 多通道存档 ----------
+   四层来源，任一可用即可继承：
+   ① localStorage（本机自动记） ② URL 哈希（刷新/复制地址即带进度）
+   ③ DEFAULT_ARCHIVE_CODE（随文件发人） ④ 手动导入存档码
+   另提供「导出分享包」：把带进度的 game.html 与 assets 一起打成 zip；
+   「导出单文件网页」：把素材转成 data URI 内嵌，一个 html 走天下；
+   「导出分享包」：把带进度的 game.html 与 assets 一起打成 zip。 */
+const ARCH_KEY='njlu_archive_v1';
+const ROLE_KEY='njlu_role_v1';
+const INSP_KEY='njlu_insp_v1';
+let inspSaved=null;
+const ARCH_CLEARED='__CLEARED__';
+const ROLE_NAMES=['报馆经理','月份牌画师','百货公司广告部','路牌公司'];
+let archMem=null;
+
+function storageOK(){
+  try{ localStorage.setItem('__njlu_t','1'); localStorage.removeItem('__njlu_t'); return true; }
+  catch(e){ return false; }
+}
+const LS_OK = storageOK();
+
+function archEncode(cards){
+  let mask=0;
+  (cards||[]).map(Number).forEach(id=>{ if(id>=1&&id<=19) mask |= (1<<(id-1)); });
+  const hex=mask.toString(16).toUpperCase().padStart(5,'0');
+  let sum=0; for(const ch of hex) sum+=ch.charCodeAt(0);
+  return 'NJLU1-'+hex+String.fromCharCode(65+(sum%26));
+}
+function archDecode(code){
+  if(typeof code!=='string') return null;
+  const m=/^NJLU1-([0-9A-F]{5})([A-Z])$/.exec(code.trim().toUpperCase());
+  if(!m) return null;
+  let sum=0; for(const ch of m[1]) sum+=ch.charCodeAt(0);
+  if(String.fromCharCode(65+(sum%26))!==m[2]) return null;
+  const mask=parseInt(m[1],16), out=[];
+  for(let i=1;i<=19;i++) if(mask & (1<<(i-1))) out.push(i);
+  return out;
+}
+/* URL 哈希：形如 #NJLU1-40087Z 或 #CLEARED */
+function hashRead(){
+  const raw=(location.hash||'').replace(/^#/,'');
+  if(raw==='CLEARED') return {cleared:true, code:null};
+  const m=/NJLU1-[0-9A-F]{5}[A-Z]/.exec(raw);
+  return {cleared:false, code:m?m[0]:null};
+}
+function hashWrite(v){
+  try{ history.replaceState(null,'', location.pathname+location.search+'#'+v); }
+  catch(e){ try{ location.hash=v; }catch(e2){} }
+}
+/* 灵感值：与图鉴走同一套通道（本机 + URL 哈希 + 分享版网页） */
+function inspLoad(){
+  if(inspSaved!==null) return inspSaved;
+  if(DEFAULT_INSP!==null && !isNaN(+DEFAULT_INSP)){ inspSaved=Math.max(0,Math.floor(+DEFAULT_INSP)); return inspSaved; }
+  try{ const v=localStorage.getItem(INSP_KEY); if(v!==null && !isNaN(+v)){ inspSaved=Math.max(0,Math.floor(+v)); return inspSaved; } }catch(e){}
+  const m=/I(\d+)$/.exec(location.hash||'');
+  if(m){ inspSaved=Math.max(0,+m[1]); return inspSaved; }
+  return null;
+}
+function inspSave(v){
+  inspSaved=Math.max(0,Math.floor(v));
+  try{ localStorage.setItem(INSP_KEY, String(inspSaved)); }catch(e){}
+  archSave();
+}
+function hashValue(){ const i=inspLoad(); return archEncode(archLoad())+(i===null?'':'I'+i); }
+function roleLoad(){
+  try{ const v=localStorage.getItem(ROLE_KEY); if(v && ROLE_NAMES.includes(v)) return v; }catch(e){}
+  try{ const v=window.name||''; if(v.indexOf('NJLU_ROLE:')===0){ const r=v.slice(10); if(ROLE_NAMES.includes(r)) return r; } }catch(e){}
+  return null;
+}
+function roleSave(role){
+  try{ localStorage.setItem(ROLE_KEY,role); }catch(e){}
+  try{ window.name='NJLU_ROLE:'+role; }catch(e){}
+}
+function archLoad(){
+  if(archMem) return archMem;
+  const hs=hashRead();
+  let cleared=hs.cleared, cards=[];
+  try{ if(localStorage.getItem(ARCH_KEY)===ARCH_CLEARED) cleared=true; }catch(e){}
+  if(cleared){ archMem=[]; return archMem; }
+  try{
+    const raw=localStorage.getItem(ARCH_KEY);
+    if(raw && raw!==ARCH_CLEARED){ const v=JSON.parse(raw); if(Array.isArray(v)) cards=cards.concat(v.map(Number)); }
+  }catch(e){}
+  if(DEFAULT_ARCHIVE_CODE) cards=cards.concat(archDecode(DEFAULT_ARCHIVE_CODE)||[]);
+  if(hs.code)              cards=cards.concat(archDecode(hs.code)||[]);
+  archMem=[...new Set(cards.map(Number).filter(x=>x>=1&&x<=19))].sort((a,b)=>a-b);
+  return archMem;
+}
+function archAdd(cardId){
+  const a=archLoad(), id=Number(cardId);
+  if(!a.includes(id)){ a.push(id); a.sort((x,y)=>x-y); archSave(); }
+}
+function archSave(){
+  try{ localStorage.setItem(ARCH_KEY, JSON.stringify(archLoad())); }catch(e){}
+  hashWrite(hashValue());
+}
+function archClear(){
+  archMem=[]; inspSaved=null;
+  try{ localStorage.setItem(ARCH_KEY, ARCH_CLEARED); localStorage.removeItem(INSP_KEY); }catch(e){}
+  hashWrite('CLEARED');
+}
+function archImport(code){
+  const ids=archDecode(code);
+  if(!ids) return false;
+  archMem=[...new Set([...archLoad(),...ids])].sort((a,b)=>a-b);
+  archSave();
+  return true;
+}
+function archMissNames(){
+  const have=archLoad();
+  return Object.entries(CARDS).filter(([id])=>!have.includes(Number(id))).map(([,c])=>c.title);
+}
+/* 一键导出：把当前进度写进一份新的 html，发给同学即可直接带着图鉴打开 */
+function buildShareHTML(embedMap){
+  const code=archEncode(archLoad());
+  const insp=inspLoad();
+  const repl="const DEFAULT_ARCHIVE_CODE = '"+code+"';\nconst DEFAULT_INSP = "+(insp===null?'null':insp)+";";
+  let out=SELF_HTML;
+  const exact="const DEFAULT_ARCHIVE_CODE = '';\nconst DEFAULT_INSP = null;";
+  if(out.indexOf(exact)>=0) out=out.replace(exact, repl);
+  else out=out.replace(/const DEFAULT_ARCHIVE_CODE = '[^']*';\s*\n\s*const DEFAULT_INSP = [^;]+;/, repl);
+  // 单文件版：先移除旧的内嵌映射（避免二次导出叠加），再在主脚本之前注入新映射
+  if(embedMap && Object.keys(embedMap).length){
+    // 移除正则必须动态构造：若把完整模式写成源码里的字面量，它会从这段 JS 自身
+    // 开始匹配、一路删到主脚本的结束标签，导致整个脚本被截断。
+    const TAG='embedAssets';
+    out = out.replace(new RegExp('<script id="'+TAG+'">[\\s\\S]*?<\\/script>\\s*'), '');
+    // 先替换 DOM 快照里残留的 img src / CSS url（只动 HTML 属性，不碰 JS 源码，
+    // 否则每个路径会在文件里多出一份超长 data URI；也必须在注入映射之前做，
+    // 避免把映射对象自己的 key 换掉）
+    out = out.replace(/\b(src|href)=(["'])(assets\/[^"']+)\2/g,
+      (m,attr,q,path)=> embedMap[path]!==undefined ? attr+'='+q+embedMap[path]+q : m);
+    out = out.replace(/url\((["']?)(assets\/[^"')]+)\1\)/g,
+      (m,q,path)=> embedMap[path]!==undefined ? 'url("'+embedMap[path]+'")' : m);
+    // 再注入映射，主脚本里的包装器会把运行时拼出的路径换成 data URI
+    const payload = '<script id="'+TAG+'">window.EMBED_ASSETS='+JSON.stringify(embedMap)+';<'+'/script>\n';
+    const before = out;
+    out = out.replace('<script>', payload+'<script>');
+    if(out===before) out = out.replace(/(<script[^>]*>)/, m=>payload+m);
+  }
+  return '<!DOCTYPE html>\n'+out;
+}
+
+function dlBlob(blob, name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>{ try{URL.revokeObjectURL(a.href);}catch(e){} }, 3000);
+}
+function exportShareFile(){
+  try{
+    dlBlob(new Blob([buildShareHTML()],{type:'text/html;charset=utf-8'}), 'game.html');
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ===== 完整分享包 =====
+   导出的 html 只内嵌了进度，图片仍是 assets/XXX 相对路径。
+   浏览器下载的文件默认落在「下载」目录，旁边没有 assets 文件夹，
+   所以单独打开必然全部 404 → 降级成色块/首字。这不是素材没放好，是文件被挪走了。
+   file:// 下 JS 不能主动读取本地素材字节，因此由用户选一次项目文件夹，
+   读进内存后手写 store 模式 ZIP（不压缩、无需外部库），解锁后就是完整可跑的一份。 */
+const CRC_T=(()=>{
+  const t=new Uint32Array(256);
+  for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); t[n]=c>>>0; }
+  return t;
+})();
+function crc32(u8){ let c=0xFFFFFFFF;
+  for(let i=0;i<u8.length;i++) c=CRC_T[(c^u8[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0; }
+function zipStore(entries){
+  const enc=new TextEncoder(), now=new Date();
+  const dt=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+  const tm=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+  const parts=[], centers=[]; let off=0;
+  entries.forEach(e=>{
+    const nb=enc.encode(e.name), crc=crc32(e.data), sz=e.data.length;
+    const lh=new Uint8Array(30+nb.length), lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true);
+    lv.setUint16(8,0,true); lv.setUint16(10,tm,true); lv.setUint16(12,dt,true);
+    lv.setUint32(14,crc,true); lv.setUint32(18,sz,true); lv.setUint32(22,sz,true);
+    lv.setUint16(26,nb.length,true); lv.setUint16(28,0,true); lh.set(nb,30);
+    parts.push(lh, e.data);
+    const ch=new Uint8Array(46+nb.length), cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true); cv.setUint16(10,0,true);
+    cv.setUint16(12,tm,true); cv.setUint16(14,dt,true);
+    cv.setUint32(16,crc,true); cv.setUint32(20,sz,true); cv.setUint32(24,sz,true);
+    cv.setUint16(28,nb.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
+    cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true);
+    cv.setUint32(42,off,true); ch.set(nb,46); centers.push(ch);
+    off += lh.length + sz;
+  });
+  const cdSize=centers.reduce((a,b)=>a+b.length,0);
+  const eo=new Uint8Array(22), ev=new DataView(eo.buffer);
+  ev.setUint32(0,0x06054b50,true); ev.setUint16(4,0,true); ev.setUint16(6,0,true);
+  ev.setUint16(8,entries.length,true); ev.setUint16(10,entries.length,true);
+  ev.setUint32(12,cdSize,true); ev.setUint32(16,off,true); ev.setUint16(20,0,true);
+  return new Blob([...parts,...centers,eo],{type:'application/zip'});
+}
+async function exportFullPack(setTip){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.webkitdirectory=true; inp.multiple=true;
+  inp.style.display='none'; document.body.appendChild(inp);
+  setTip('请选择包含 assets 的文件夹',true);
+  inp.onchange=async()=>{
+    const files=Array.from(inp.files||[]);
+    if(inp.parentNode) inp.parentNode.removeChild(inp);
+    if(!files.length){ setTip('已取消',false); return; }
+    try{
+      const entries=[{name:'game.html', data:new TextEncoder().encode(buildShareHTML())}];
+      for(const f of files){
+        const p=(f.webkitRelativePath||'').replace(/\\/g,'/');
+        const i=p.toLowerCase().indexOf('assets/');
+        let nm;
+        if(i>=0) nm=p.slice(i);                 // 项目根 / assets 本身 / 上层目录，都只取 assets 段
+        else if(p) continue;                    // 有路径但不在 assets 里：跳过，别塞进包
+        else nm='assets/'+f.name;               // 个别浏览器不给相对路径时按「选中的就是 assets」处理
+        const leaf=nm.split('/').pop();
+        if(!leaf || leaf.startsWith('.') || leaf==='.DS_Store') continue;
+        const buf=typeof f.arrayBuffer==='function' ? await f.arrayBuffer()
+                : await new Promise((res,rej)=>{ const r=new FileReader();
+                    r.onload=()=>res(r.result); r.onerror=rej; r.readAsArrayBuffer(f); });
+        entries.push({name:nm, data:new Uint8Array(buf)});
+      }
+      const imgCount=entries.length-1;
+      if(!imgCount){ setTip('没读到 assets 里的文件 请选项目文件夹',false); return; }
+      dlBlob(zipStore(entries), '民国南京路广告图鉴_分享包.zip');
+      setTip('分享包已生成 含 '+imgCount+' 个素材 解压后双击 game.html',true);
+    }catch(e){ setTip('打包失败 请改用存档码',false); }
+  };
+  inp.click();
+}
+
+/* ===== 导出单文件网页（图片内嵌 data URI） =====
+   产物只有一个 .html：双击即玩、直接发人、直接上传托管，不需要 assets 文件夹。
+   file:// 下网页不能主动读本地图片，所以第一次导出要选一次项目文件夹；
+   之后若一直使用这个单文件版，映射已在文件里，再导出连选文件夹都省了。 */
+function pickAssetsFiles(setTip, cb){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.webkitdirectory=true; inp.multiple=true;
+  inp.style.display='none'; document.body.appendChild(inp);
+  setTip('请选择包含 assets 的文件夹',true);
+  inp.onchange=async()=>{
+    const files=Array.from(inp.files||[]);
+    if(inp.parentNode) inp.parentNode.removeChild(inp);
+    if(!files.length){ setTip('已取消',false); return; }
+    try{
+      const entries=[];
+      for(const f of files){
+        const p=(f.webkitRelativePath||'').replace(/\\/g,'/');
+        const i=p.toLowerCase().indexOf('assets/');
+        let nm;
+        if(i>=0) nm=p.slice(i);
+        else if(p) continue;
+        else nm='assets/'+f.name;
+        const leaf=nm.split('/').pop();
+        if(!leaf || leaf.startsWith('.') || leaf==='.DS_Store') continue;
+        entries.push({name:nm, file:f});
+      }
+      if(!entries.length){ setTip('没读到 assets 里的文件 请选项目文件夹',false); return; }
+      cb(entries);
+    }catch(e){ setTip('读取素材失败 请改用导出分享包',false); }
+  };
+  inp.click();
+}
+const readDataURL = f => new Promise((res,rej)=>{
+  const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f);
+});
+function exportStandalone(setTip){
+  const finish = map=>{
+    try{
+      const html=buildShareHTML(map);
+      const kb=Math.round(html.length/1024);
+      dlBlob(new Blob([html],{type:'text/html;charset=utf-8'}), '民国南京路广告图鉴.html');
+      setTip('已生成单文件网页 含 '+Object.keys(map).length+' 张图 约 '+kb+' KB 直接发给别人即可',true);
+      return true;
+    }catch(e){ setTip('生成失败 请改用导出分享包',false); return false; }
+  };
+  if(window.EMBED_ASSETS){ finish(window.EMBED_ASSETS); return; }
+  pickAssetsFiles(setTip, async entries=>{
+    try{
+      const map={};
+      for(const e of entries) map[e.name]=await readDataURL(e.file);
+      finish(map);
+    }catch(e){ setTip('读取素材失败 请改用导出分享包',false); }
+  });
+}
+/* 存档码控件（欢迎页 / 结算页共用） */
+function archCodeHTML(){
+  const status = LS_OK ? '本机保存可用' : '本机保存不可用，请用导出单文件网页';
+  return `<div class="arch-code">
+    <div class="arch-guide">存档码用于接续收集</div>
+    <div class="arch-guide">导出单文件网页 含全部素材与进度 可直接分享</div>
+    <div class="arch-code-row">
+      <label>存档码</label>
+      <input id="archCodeOut" readonly value="${archEncode(archLoad())}">
+      <button class="mbtn" id="archCopy">复制</button>
+    </div>
+    <div class="arch-code-row">
+      <input id="archCodeIn" placeholder="粘贴存档码">
+      <button class="mbtn" id="archImportBtn">导入</button>
+    </div>
+    <div class="arch-code-row">
+      <button class="mbtn pri" id="archSoloBtn">导出单文件网页</button>
+      <button class="mbtn" id="archPackBtn">导出分享包</button>
+    </div>
+    <div class="arch-tip" id="archTip">${status}</div>
+  </div>`;
+}
+function refreshArchUI(){
+  const a=archLoad().length, miss=archMissNames();
+  const out=$('archCodeOut'); if(out) out.value=archEncode(archLoad());
+  const wa=$('welcomeArch'); if(wa) wa.textContent=`累计图鉴 ${a} / 19`;
+  const an=$('archNum'); if(an) an.textContent=`${a} / 19`;
+  const am=$('archMiss'); if(am) am.textContent = miss.length
+    ? '还缺 '+miss.slice(0,8).join('、')+(miss.length>8?' 等 '+miss.length+' 张':'')
+    : '全部 19 张已收录';
+  const mini=$('archMini'); if(mini) mini.textContent=a;
+}
+function setArchTip(msg, ok){
+  const t=$('archTip');
+  if(t){ t.className='arch-tip '+(ok?'ok':'bad'); t.textContent=msg; }
+}
+function bindArchCode(){
+  const cp=$('archCopy'), ip=$('archImportBtn'), solo=$('archSoloBtn'), pk=$('archPackBtn'), tip=$('archTip');
+  if(cp) cp.onclick=()=>{
+    const o=$('archCodeOut'); if(!o) return;
+    o.select(); o.setSelectionRange(0,99999);
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(o.value).then(()=>{
+        if(tip){tip.className='arch-tip ok';tip.textContent='已复制存档码';}
+      }).catch(()=>{});
+    }
+    if(tip){ tip.className='arch-tip ok'; tip.textContent= ok?'已复制存档码':'已选中，按 Ctrl+C 复制'; }
+  };
+  if(ip) ip.onclick=()=>{
+    const v=$('archCodeIn') ? $('archCodeIn').value : '';
+    if(!v.trim()){ if(tip){tip.className='arch-tip bad';tip.textContent='请先粘贴存档码';} return; }
+    if(archImport(v)){
+      refreshArchUI();
+      if(tip){ tip.className='arch-tip ok'; tip.textContent='导入成功，下一程接着收'; }
+    } else if(tip){ tip.className='arch-tip bad'; tip.textContent='存档码无效'; }
+  };
+  if(solo) solo.onclick=()=>exportStandalone(setArchTip);
+  if(pk) pk.onclick=()=>exportFullPack(setArchTip);
+}
+
+
+const TILES = [
+  {id:0,  type:'休息',   name:'外滩路口 起点',   card:null, set:null},
+  {id:1,  type:'报纸',   name:'《申报》广告版',   card:1,  set:'纸媒'},
+  {id:2,  type:'路牌',   name:'先施公司墙面路牌', card:2,  set:'户外'},
+  {id:3,  type:'月份牌', name:'月份牌画师约稿',   card:3,  set:'纸媒'},
+  {id:4,  type:'招幌',   name:'老字号布店招幌',   card:4,  set:'户外'},
+  {id:5,  type:'集点换物式促销',name:'集点换物式促销', card:5,  set:'零售'},
+  {id:6,  type:'灵感',   name:'南京路的人流',     card:null, set:null},
+  {id:7,  type:'橱窗',   name:'先施公司橱窗陈列', card:6,  set:'零售'},
+  {id:8,  type:'电影广告',name:'广告歌舞片《三星伴月》', card:7, set:'新媒介'},
+  {id:9,  type:'电车',   name:'电车车身广告',     card:8,  set:'户外'},
+  {id:10, type:'报纸',   name:'《新闻报》分类广告',card:9,  set:'纸媒'},
+  {id:11, type:'霓虹灯', name:'南京路霓虹灯招牌', card:10, set:'新媒介'},
+  {id:12, type:'休息',   name:'茶室歇脚',         card:null, set:null},
+  {id:13, type:'有奖促销',name:'报纸有奖征答',     card:11, set:'零售'},
+  {id:14, type:'月份牌', name:'保险与化妆品月份牌',card:12, set:'纸媒'},
+  {id:15, type:'事件',   name:'行业事件',         card:null, set:null},
+  {id:16, type:'路牌',   name:'屋顶广告牌',       card:13, set:'户外'},
+  {id:17, type:'招幌',   name:'绸缎局招幌',       card:14, set:'户外'},
+  {id:18, type:'灵感',   name:'同业竞争',         card:null, set:null},
+  {id:19, type:'橱窗',   name:'百货公司节日橱窗', card:15, set:'零售'},
+  {id:20, type:'报纸',   name:'《良友》画报广告', card:16, set:'纸媒'},
+  {id:21, type:'烟画',   name:'烟画套卡发行',     card:17, set:'零售'},
+  {id:22, type:'霓虹灯', name:'霓虹灯竞标',       card:18, set:'新媒介'},
+  {id:23, type:'广播',   name:'新新公司电台时段', card:19, set:'新媒介'}
+];
+
+/* ---------- 19 张图鉴卡：text / source 为占位，请替换为正式文案 ---------- */
+const CARDS = {
+  1: {tile:1,  set:'纸媒',   title:'《申报》广告版',   text:'《申报》广告版会陈列类型丰富的广告，包含了日常生活中常见的百货、医药、娱乐场所广告；寻人、招领、征婚等个人启事；文化教育出版、交通运输、金融等产业广告，以及特殊时期的战时通告、募捐等广告，形成了成熟的产业模式。', srcName:'《申报》广告版', source:'【占位】史料来源'},
+  2: {tile:2,  set:'户外',   title:'先施墙面路牌',     text:'路牌广告是设置在道路两侧的户外广告，通常以喷绘或灯箱为载体。上海最早的路牌广告出现在20世纪20年代，装在南京路浙江路口“一乐天”茶楼上。', srcName:'先施墙面路牌', srcCap:'民国时期上海南京路街道路牌广告', source:'【占位】史料来源'},
+  3: {tile:3,  set:'纸媒',   title:'月份牌画稿',       text:'月份牌广告是中国最早的现代商业广告形式之一，它发源于19世纪末的上海，在20世纪二三十年代达到鼎盛。月份牌的形式借鉴了中国民间传统的 “历画”，并融入了商品广告信息。1896年上海鸿福来票行推出的《沪景开彩图》，是目前所知第一幅正式标明“月份牌”字样的广告海报。', srcName:'月份牌画稿', source:'【占位】史料来源'},
+  4: {tile:4,  set:'户外',   title:'布店招幌',         text:'招幌广告是“招牌”与“幌子”的合称，民国时期南京路一带幌子（长条、三角、方形等）依然发达，常与招牌结合使用。四大百货公司等商家会在建筑外立面悬挂大量写有“大减价”“大削价”的广告招幌与旗帜，常达几十甚至上百条，具有强烈的现代商业视觉冲击力。', srcName:'布店招幌', srcCap:'民国时期上海南京路街道招幌广告', source:'【占位】史料来源'},
+  5: {tile:5,  set:'零售',   title:'集点换物式促销',   text:'民国时期集点换物也是常见的广告促销手段。广告主可以将已消费的产品本体作为兑换凭证，按广告预先公布的折算比例，在限定期间内向消费者换回本品牌卷烟或日用赠品的一种延迟兑现型销售促进广告。例如上海龙飞烟公司的“灯美牌”香烟广告“空盒一支换本烟一支，芯子一支亦换烟一支”以及哈德门香烟留存十个空包可换全新一包等。', srcName:'集点换物式促销', source:'【占位】史料来源'},
+  6: {tile:7,  set:'零售',   title:'先施橱窗',         text:'橱窗广告借助玻璃橱窗向外陈列商品。20世纪20年代（约1927年）前后，南京路及主要商业街的永安、大新等百货公司纷纷在门前设置大型橱窗广告。例如永安公司有“司麦脱”橱窗广告，抗战胜利到解放前夕是上海橱窗广告的兴盛期，南京路商铺橱窗常用日光灯、白炽灯及霓虹灯点缀烘托。', srcName:'先施橱窗', srcCap:'先施百货橱窗', source:'【占位】史料来源'},
+  7: {tile:8,  set:'新媒介', title:'广告歌舞片《三星伴月》', text:'民国时期电影已经与广告相结合，主要有给电影本身做宣发的广告以及以电影为媒介为商品或观念做广告两种形式。民国时期电影作为新的广告媒介，有着多种形态。例如，《三星伴月》即是于1937年由中国化学公社（三星牙膏厂）资助拍摄的影片，常被认为是中国最早的广告歌舞片。除此之外还有影院映前广告短片和明星跨媒介代言等形式。', srcName:'广告歌舞片《三星伴月》', source:'【占位】史料来源'},
+  8: {tile:9,  set:'户外',   title:'电车车身广告',     text:'车身广告将广告直接展示在交通工具上，有轨电车、无轨电车以及双层巴士都是广告的载体。车身广告通常展示百姓生活日用品、药品、香烟等，是商业活力、技术进步与城市生活共同催生的产物。', srcName:'电车车身广告', source:'【占位】史料来源'},
+  9: {tile:10, set:'纸媒',   title:'新闻报分类广告',   text:'在汪汉溪的主持下，《新闻报》确立了“广告至上”的经营方针， 1922年，《新闻报》的广告收入达到近百万元。分类广告设置清晰层级，囊括百姓生活的方方面面，从房屋出租到战时人际联络，完整的业务链条吸引了大量客户。', srcName:'新闻报分类广告', source:'【占位】史料来源'},
+  10:{tile:11, set:'新媒介', title:'大世界霓虹灯',     text:'霓虹灯是利用通电的惰性气体在夜晚大放异彩的广告。1926年，上海南京路伊文斯图书公司在其橱窗内用霓虹灯安装了一幅“皇家牌打字机”英文吊灯，这是中国最早的霓虹灯广告。1933年，南京路上还出现了高达五层的立体霓虹灯广告——带有机械动态的蝴蝶造型“蝶霜”招牌。', srcName:'大世界霓虹灯', srcCap:'民国时期上海南京路街道霓虹灯广告', source:'【占位】史料来源'},
+  11:{tile:13, set:'零售',   title:'报纸有奖征答',     text:'有奖促销是商家通过抽奖、竞赛或游戏等方式设置奖品，吸引消费者购买或参与并有机会获奖的促销手段。先施、永安、新新、大新四大百货公司在1920—30年代将“彩票”、“摸奖”等观念带入了上海的商业日常。新新公司更把“摸彩中奖”做成了其标志性的经营方式之一。', srcName:'报纸有奖征答', source:'【占位】史料来源'},
+  12:{tile:14, set:'纸媒',   title:'化妆品月份牌',     text:'化妆品月份牌画面主角多为身着改良旗袍的摩登女郎，她们或烫发、或涂脂抹粉，本身就是化妆品最直观的“效果展示”。胡蝶、阮玲玉等电影明星也曾是月份牌模特。它展现了近代中国女性形象与审美的现代化转化。', srcName:'化妆品月份牌', source:'【占位】史料来源'},
+  13:{tile:16, set:'户外',   title:'屋顶广告牌',       text:'屋顶广告牌多集中在繁华街区、交通要口和铁路沿线屋顶。其内容以香烟、药品和影剧信息为主，例如40年代上海屋顶常见的 “白马牌”香烟巨幅广告。为了在有限空间内最大化广告效应，还出现了双层叠加的广告牌形式。', srcName:'屋顶广告牌', source:'【占位】史料来源'},
+  14:{tile:17, set:'户外',   title:'绸缎局招幌',       text:'招幌广告是“招牌”与“幌子”的合称，民国时期南京路一带幌子（长条、三角、方形等）依然发达，常与招牌结合使用。四大百货公司等商家会在建筑外立面悬挂大量写有“大减价”“大削价”的广告招幌与旗帜，常达几十甚至上百条，具有强烈的现代商业视觉冲击力。', srcName:'绸缎局招幌', srcCap:'民国时期上海南京路街道招幌广告', source:'【占位】史料来源'},
+  15:{tile:19, set:'零售',   title:'节日橱窗',         text:'节日橱窗广告是橱窗广告的延伸。1930年代，上海永安公司就已经在做情境式的节日布置：中秋节时，橱窗里安置一轮巨大的明月，旁边立着古装宫女，借用嫦娥奔月的叙事；圣诞节前夕，则换成白发白须的圣诞老人，身旁陈列儿童玩具。冬季还会用机器源源不断地抛出棉絮模拟下雪，同时陈列冬季用品。', srcName:'节日橱窗', source:'【占位】史料来源'},
+  16:{tile:20, set:'纸媒',   title:'《良友》画报广告', text:'《良友》是完全商业化的画报。它对刊登的广告进行严格审核与精心编排，使广告本身成为画报品质感的一部分。香烟、书业、百货、化妆品常常出现在画报广告中。', srcName:'《良友》画报广告', srcCap:'《良友》内部广告', source:'【占位】史料来源'},
+  17:{tile:21, set:'零售',   title:'烟画套卡',         text:'为了吸引消费者、增加复购率，烟画广告常常成套发行，即烟画套卡。经典的烟画套卡主题包含古典文学：《水浒传》一百零八将、《三国演义》人物谱、《红楼梦》金陵十二钗；神话与民俗：包括《封神榜》人物、八仙过海、古代中国民俗神话；市井生活与教育：涉及三百六十行、儿童教育、家庭主妇、劝学故事等。', srcName:'烟画套卡', source:'【占位】史料来源'},
+  18:{tile:22, set:'新媒介', title:'霓虹灯竞标',       text:'霓虹灯竞标的“竞争”主要发生在三个层面：行业内部的订单争夺、租界工部局的许可管制，以及华洋资本的市场份额角逐。复杂的竞标过程充分反映了霓虹灯在民国时期上海的普遍使用。', srcName:'霓虹灯竞标', srcCap:'民国时期上海南京路街道霓虹灯广告', source:'【占位】史料来源'},
+  19:{tile:23, set:'新媒介', title:'新新电台时段',     text:'1923年中国第一座广播电台在上海开播，标志广告进入“电波时代”；到1937年全国有55座电台，上海独占44座，私营台几乎全靠广告费生存。到1930年代，广告已成为上海民营电台的主要经济来源。当时广播广告已分化出两种清晰的形态：直接广告（插播硬广）和间接广告（特别节目/冠名）。当时广播广告的商业逻辑与如今仍高度相似。经典案例是华明烟草利用广播电台中插广告对大百万金香烟的宣传。1927 年新新公司在南京路公司大楼内自办广播电台，为国人自办民营电台之始。', srcName:'新新电台时段', source:'【占位】史料来源'}
+};
+
+/* ---------- 身份：初始灵感 + 立场 ---------- */
+const ROLES = {
+  '报馆经理':      {stance:'国货', diff:'简单', insp:4},
+  '百货公司广告部':{stance:'国货', diff:'简单', insp:4},
+  '月份牌画师':    {stance:'中性', diff:'标准', insp:2},
+  '路牌公司':      {stance:'外资', diff:'困难', insp:0}
+};
+
+/* ---------- 事件卡 ---------- */
+/* story = 史实介绍（翻面后正文）；请替换为你们已准备好的介绍文案。
+   text  = 本局效果，src = 史料来源。 */
+const EVENTS = [
+  {id:'E1', name:'抵制洋货运动', text:'国货身份 +3 灵感；外资身份 −3 灵感；中性无影响。',
+   story:'近代上海多次出现抵制洋货运动，华资企业借势宣传国货。身处同一条南京路，立场不同的广告从业者在这一情境里的处境也随之分化。',
+   fn:(s)=>{ if(s.player.stance==='国货') return {insp:+3, msg:'你是国货身份，+3 灵感'};
+             if(s.player.stance==='外资') return {insp:-3, msg:'你是外资身份，−3 灵感'};
+             return {insp:0, msg:'你是中性身份，不受影响'}; },
+   src:'近代上海多次出现抵制洋货运动，华资企业借势宣传国货'},
+  {id:'E2', name:'国货年运动', text:'+2 灵感。',
+   story:'1930 年代国货年与国货运动兴起，倡导使用国货成为商业宣传的重要主题，报刊与橱窗都出现了相应的广告表述。',
+   fn:()=>({insp:+2, msg:'+2 灵感'}), src:'1930 年代国货年与国货运动'},
+  {id:'E3', name:'时局动荡', text:'−2 灵感。',
+   story:'战事与时局动荡冲击商业经营，市场信心与广告投放随之起伏，原本排定的宣传计划常被迫调整。',
+   fn:()=>({insp:-2, msg:'−2 灵感'}), src:'战事与时局对商业的冲击'},
+  {id:'E4', name:'电力管制', text:'−2 灵感。',
+   story:'电力供应直接影响霓虹灯广告能否点亮，用电管制户外电光媒体首当其冲，纸面媒介反而更显稳定。',
+   fn:()=>({insp:-2, msg:'−2 灵感'}), src:'电力供应对霓虹灯广告的限制'},
+  {id:'E5', name:'新式印刷机引进', text:'+3 灵感。',
+   story:'影写版与彩印技术传入上海，印刷效率与画面表现提升，报纸画报与月份牌的图像质量随之改观。',
+   fn:()=>({insp:+3, msg:'+3 灵感'}), src:'影写版、彩印技术传入上海'},
+  {id:'E6', name:'电影业兴起', text:'+2 灵感。',
+   story:'1930 年代上海电影业繁荣，影院与影片成为广告的新载体，歌舞片与明星形象也进入商业宣传。',
+   fn:()=>({insp:+2, msg:'+2 灵感'}), src:'1930 年代上海电影业繁荣，影院广告兴起'}
+];
+
+/* ---------- 道具 ---------- */
+const ITEMS = {
+  lottery:  {name:'摸彩券',   cost:4, short:'退回原位 重掷', glyph:'彩',
+             desc:'掷骰后可用：退回本回合起点重掷并按新点数前进，本回合已获得的卡牌与灵感一并撤销'},
+  rickshaw: {name:'黄包车',   cost:3, short:'前进 2 格', glyph:'车', desc:'本回合额外前进 2 格'},
+  extraPage:{name:'增版广告', cost:4, short:'灵感 ×2',  glyph:'版', desc:'本次获得的灵感值翻倍（重游 +1 不适用）'}
+};
+
+/* ---------- 祝贺场景文案 ---------- */
+const CELEB = {
+  '纸媒':  {totalLabel:'5',mile:'申报、新闻报、良友……你已走进民国的纸面世界。', line:'从《申报》到《良友》，纸墨之间是民国的日常。'},
+  '户外':  {totalLabel:'5',mile:'招幌、墙面、屋顶与电车车身，抬头与沿途都是广告。', line:'从招牌到电车，南京路的天空与街面都属于户外媒体。'},
+  '零售':  {totalLabel:'5',mile:'橱窗与赠品，你摸到了让人走进店里的门道。', line:'橱窗、赠品、有奖征答——让人走进店里的学问。'},
+  '新媒介':{totalLabel:'4',mile:'霓虹与电波，新式的载具开始进入你的图鉴。', line:'电光与声波，广告搭上了新的载具。'}
+};
+
+/* =========================================================
+   状态
+   ========================================================= */
+const TOTAL_ROUNDS = 12;
+const REVISIT_EXTRA = 2;   // 兼容字段
+const MAX_ACTIONS = 2;     // 每回合最多 2 次行动：掷骰 + 可再探一次
+let s = null;
+const $ = id => document.getElementById(id);
+
+function newState(role){
+  const r = ROLES[role];
+  // ★ 跨局继续：本局起点就是累计图鉴，灵感值也承接上一程结余
+  const arch = archLoad().slice();
+  const carriedInsp = inspLoad();
+  const startInsp = carriedInsp===null ? r.insp : carriedInsp;
+  const st = {
+    round: 1, phase: 'roll',   // roll | moved | item | over
+    turnResolved: false,          // 本回合落点已结算完毕 可直接掷骰进入下一回合
+    player: { name:'玩家', role, stance:r.stance, pos:0,
+              inspiration:startInsp, inspirationEarned:0,
+              cards:arch.slice(), newCards:[], items:[],
+              usedItemThisTurn:false, exchangedThisTurn:false,
+              extraSteps:0, doubledNext:false, passStart:0,
+              _revisitLeft:REVISIT_EXTRA, canRevisit:false, actCount:0 },
+    map: { unlocked: arch.map(id=>CARDS[id].tile) },
+    sets: { '纸媒':{total:5,owned:[],celebrated:false,milestone:false},
+            '户外':{total:5,owned:[],celebrated:false,milestone:false},
+            '零售':{total:5,owned:[],celebrated:false,milestone:false},
+            '新媒介':{total:4,owned:[],celebrated:false,milestone:false} },
+    eventDeck: [], log: [],
+    pending: null, _finalShown:false
+  };
+  // 按累计图鉴还原套组进度；已在往局达成的祝贺不再重复弹
+  arch.forEach(id=>{
+    const cn = CARDS[id].set;
+    if(st.sets[cn]) st.sets[cn].owned.push(id);
+  });
+  Object.values(st.sets).forEach(x=>{
+    x.milestone  = x.owned.length >= 3;
+    x.celebrated = x.owned.length >= x.total;
+  });
+  return st;
+}
+function logMsg(t){ s.log.push({r:s.round, t}); renderLog(); }
+
+/* =========================================================
+   渲染
+   ========================================================= */
+function ringPos(i){
+  // 7x7 网格外圈 24 格；第 0 格在右下角(6,6)，顺时针推进：
+  // 下边右→左 → 左边下→上 → 上边左→右 → 右边上→下 → 回到右下
+  const N=7; let x,y;
+  if(i<=6){ x=6-i; y=6; }
+  else if(i<=12){ x=0; y=12-i; }
+  else if(i<=18){ x=i-12; y=0; }
+  else { x=6; y=i-18; }
+  // 内缩 8%：格子本身宽 11.11%，留足半格边距，绝不溢出容器
+  return { left:8+(x/(N-1))*84, top:8+(y/(N-1))*84 };
+}
+function buildBoard(){
+  const ring = $('ring'); ring.innerHTML='';
+  TILES.forEach(t=>{
+    const el = document.createElement('div');
+    el.className = 'tile t'+t.id + (t.set?'':' fn');
+    el.id = 'tile'+t.id;
+    const p = ringPos(t.id);
+    el.style.left = p.left+'%'; el.style.top = p.top+'%';
+    if(t.set) el.style.setProperty('--tc', SET_COLOR[t.set]);
+    el.innerHTML = `<span class="idx">${t.id}</span>`;
+    // 图标：有图用图，缺图降级
+    const ic = document.createElement('div');
+    ic.style.width='100%'; ic.style.display='flex'; ic.style.flexDirection='column';
+    ic.style.alignItems='center'; ic.style.justifyContent='center';
+    ic.style.height='100%';
+    // 图标必须按「该格产出的卡号」取，不能按格号；两者从第 7 格起不再相等
+    const urls = ASSETS.tileIconList(t);
+    const ph = t.card ? '◇' : (t.type==='休息'?'☕': t.type==='灵感'?'✦': t.type==='事件'?'‼':'◇');
+    const holder = imgOrFallbackList(urls, ph, t.set?SET_COLOR[t.set]:'#b08d3f', 'ic');
+    ic.appendChild(holder);
+    const nm = document.createElement('div'); nm.className='nm'; nm.textContent=t.name;
+    ic.appendChild(nm); el.appendChild(ic);
+    el.title = t.name;
+    ring.appendChild(el);
+  });
+  // 棋盘底纹（缺图则不显示）
+  tryImgList(ASSETS.boardBgList(), url=>{
+    const box=$('boardBg'); if(url && box) box.style.backgroundImage=`url("${url}")`;
+  });
+}
+function renderToken(anim=true){
+  const t = $('token'); const p = ringPos(s.player.pos);
+  if(!anim) t.style.transition='none';
+  t.style.left = p.left+'%'; t.style.top = p.top+'%';
+  if(!anim) setTimeout(()=>{ t.style.transition=''; },30);
+}
+function renderTokenIcon(){
+  const t=$('token'); if(!t||!s) return;
+  const im=document.createElement('img'); im.alt=s.player.role; im.style.visibility='hidden';
+  t.textContent=''; t.appendChild(im);     // 图片节点常驻，命中即显示；缺图退回无底色的 ◆
+  tryImgList(ASSETS.pieceIcon(s.player.role), url=>{
+    if(url){ im.src=url; im.style.visibility='visible'; }
+    else { t.textContent='◆'; }
+  });
+}
+function fillRoleBox(box){
+  if(!box || !s || !s.player) return;
+  if(box.dataset.role === s.player.role) return;
+  box.dataset.role = s.player.role;
+  box.textContent = s.player.role[0];           // 缺图占位
+  tryImgList(ASSETS.roleIconList(s.player.role), url=>{
+    if(url && box.dataset.role===s.player.role){
+      box.textContent=''; const im=document.createElement('img');
+      im.src=url; im.alt=s.player.role; box.appendChild(im);
+    }
+  });
+}
+function renderIdentity(){
+  if(!s || !s.player) return;
+  $('idName').textContent = s.player.role;
+  $('idDiff').textContent = ROLES[s.player.role].stance + ' ' + ROLES[s.player.role].diff + '模式';
+  fillRoleBox($('idIc'));
+  fillRoleBox($('dockIc'));      // 底部状态栏 同图正比缩小 完整显示
+}
+function renderTop(){
+  $('insp').textContent = s.player.inspiration;
+  $('cardCnt').textContent = s.player.cards.length;
+  const di=$('dockInsp'); if(di) di.textContent = s.player.inspiration;
+  const dc=$('dockCards'); if(dc) dc.textContent = s.player.cards.length+'/19';
+  const dr=$('dockRole'); if(dr) dr.textContent = s.player.role;
+  const am=$('archMini'); if(am) am.textContent=archLoad().length;
+  renderIdentity();
+  const b = $('roundBadge');
+  b.textContent = `第 ${s.round} / ${TOTAL_ROUNDS} 回合`;
+  b.classList.toggle('last', s.round===TOTAL_ROUNDS);
+  const pills = $('setPills'); pills.innerHTML='';
+  Object.entries(s.sets).forEach(([name,st])=>{
+    const d = document.createElement('span');
+    d.className = 'pill '+SET_CLASS[name]+((st.celebrated||st.milestone)?' done':'');
+    d.textContent = `${name} ${st.owned.length}/${st.total}${st.celebrated?' ✓':(st.milestone?' ◆':'')}`;
+    pills.appendChild(d);
+  });
+}
+/* 右侧「已解锁图鉴」：小格描边为组别色 底色为界面主色；已解锁显示对应卡图 */
+function renderWall(){
+  const box=$('wallGrid'); if(!box || !s) return;
+  box.innerHTML='';
+  ['纸媒','户外','零售','新媒介'].forEach(name=>{
+    const row=document.createElement('div'); row.className='wall-row';
+    const lbl=document.createElement('div'); lbl.className='wall-lbl'; lbl.textContent=name+'组';
+    row.appendChild(lbl);
+    const slots=document.createElement('div'); slots.className='wall-slots';
+    TILES.filter(t=>t.set===name).forEach(t=>{
+      const got = s.player.cards.includes(t.card);
+      const d=document.createElement('div');
+      d.className='wall-slot '+(got?'got':'locked');
+      d.style.setProperty('--wc', SET_COLOR[name]);
+      d.title=CARDS[t.card].title;
+      if(got){
+        const ic=document.createElement('div'); ic.className='wall-ic';
+        ic.style.cssText='width:100%;height:100%';
+        d.appendChild(ic);
+        tryImgList(ASSETS.cardIconList(t.card), url=>{
+          if(url){ ic.textContent=''; const im=document.createElement('img');
+            im.src=url; im.alt=CARDS[t.card].title; ic.appendChild(im); }
+        });
+      }
+      slots.appendChild(d);
+    });
+    row.appendChild(slots); box.appendChild(row);
+  });
+}
+function renderBoardState(){
+  TILES.forEach(t=>{
+    const el = $('tile'+t.id); if(!el) return;
+    const known = s.map.unlocked.includes(t.id);
+    el.classList.toggle('fog', !known);
+    el.classList.toggle('unlocked', known && !!t.set);
+    el.classList.toggle('celebrated', t.set && s.sets[t.set].celebrated);
+  });
+}
+function renderLog(){
+  const box=$('log'); if(!box) return;   // 流水改为弹层，页面不再常驻
+  box.innerHTML='';
+  s.log.slice().reverse().forEach(e=>{
+    const d=document.createElement('div');
+    d.innerHTML=`<span class="t">R${e.r}</span>${e.t}`;
+    box.appendChild(d);
+  });
+}
+/* 流水弹层：顶栏按钮点开，页面不再直接铺开流水细则 */
+function showLog(){
+  const node=document.createElement('div');
+  let rows='';
+  (s ? s.log : []).slice().reverse().forEach(e=>{ rows+=`<div><span class="t">R${e.r}</span>${e.t}</div>`; });
+  node.innerHTML=`<h2>本局流水</h2><div class="log-list">${rows||'<div>暂无记录</div>'}</div>
+    <div class="btns"><button class="mbtn pri" id="lClose">关闭</button></div>`;
+  showModal(node, true);
+  $('lClose').onclick=closeModal;
+}
+/* 道具图标：先放汉字占位，图片加载成功后替换；全缺也不裂图 */
+function itemIconNode(k){
+  const ph=document.createElement('span');
+  ph.className='item-ic';
+  ph.textContent = ITEMS[k].glyph;
+  tryImgList(ASSETS.itemIcon(k), url=>{
+    if(url){
+      ph.textContent='';
+      const i=document.createElement('img'); i.src=url; i.alt=ITEMS[k].name;
+      ph.appendChild(i);
+    }
+  });
+  return ph;
+}
+/* 三张常驻卡片：未获得=雾态暗淡，已持有=明亮清晰，用后自动回到雾态 */
+function renderItems(){
+  const p=s.player, grid=$('itemGrid'); grid.innerHTML='';
+  $('itemCnt').textContent = p.items.length;
+  Object.entries(ITEMS).forEach(([k,v])=>{
+    const owned = p.items.includes(k);
+    const b = document.createElement('button');
+    b.className = 'item-card ' + (owned ? 'owned' : 'locked');
+    b.dataset.item = k;
+    b.appendChild(itemIconNode(k));
+    if(owned){
+      const badge=document.createElement('span');
+      badge.className='item-badge'; badge.textContent='已持有';
+      b.appendChild(badge);
+    }
+    const nm=document.createElement('span'); nm.className='item-name'; nm.textContent=v.name; b.appendChild(nm);
+    const cost=document.createElement('span'); cost.className='item-cost'; cost.textContent=v.cost+' 灵感'; b.appendChild(cost);
+    const de=document.createElement('span'); de.className='item-desc'; de.textContent=v.short; b.appendChild(de);
+
+    let state='', enabled=false;
+    if(owned){
+      const c = canUseItem(k);
+      enabled = c.ok;
+      state = c.ok ? '点击使用' : c.reason;
+    } else {
+      if(p.exchangedThisTurn)      state='本回合已兑换';
+      else if(p.items.length>=3)   state='持有已满';
+      else if(p.inspiration<v.cost)state='灵感不足';
+      else { enabled=true; state='点击兑换'; }
+    }
+    const st=document.createElement('span'); st.className='item-state'; st.textContent=state; b.appendChild(st);
+
+    b.disabled = !enabled;
+    b.title = v.desc + '｜' + v.cost + ' 灵感';
+    b.onclick = ()=> owned ? useItem(k) : exchangeItem(k);
+    grid.appendChild(b);
+  });
+  $('itemHint').textContent = p.doubledNext ? '✦ 增版广告已激活：下一次获得的灵感 ×2' : '';
+}
+function renderPhaseHint(){
+  const btn=$('rollBtn');
+  const moving = s.player._toMove>0;
+  const act=$('actCount'), tot=$('actTotal'), re=$('reBtn'), hint=$('actHint');
+  if(act) act.textContent = s.player.actCount||0;
+  if(tot) tot.textContent = MAX_ACTIONS;
+  // 落点结算完毕即可「直接掷骰继续」；仍有行动次数时可再探一次
+  const canRe = !!s.turnResolved && !moving && !s._rolling &&
+                s.player.actCount < MAX_ACTIONS && s.player.cards.length<19 &&
+                s.round<=TOTAL_ROUNDS;
+  if(re){
+    re.classList.toggle('hidden', !canRe);
+    re.textContent = `再探一次（剩 ${Math.max(0,MAX_ACTIONS-s.player.actCount)} 次）`;
+  }
+  if(hint) hint.textContent = canRe ? '可再探一次 或直接掷骰继续' : '解锁后直接掷骰继续';
+  if(s.phase==='roll'){
+    btn.disabled = !!s._rolling || moving;
+    if(s._rolling) btn.innerHTML='骰子滚动中<small>请稍候</small>';
+    else if(s.turnResolved) btn.innerHTML = (s.round>=TOTAL_ROUNDS)
+        ? '完成探索 ▶<small>点击结算这一程</small>'
+        : '掷骰子 ▶<small>点击开始下一回合</small>';
+    else btn.innerHTML='掷骰子 ▶<small>点击开始本回合</small>';
+  } else if(s.phase==='moved'){
+    btn.disabled=true; btn.innerHTML='棋子前进中<small>请稍候</small>';
+  } else if(s.phase==='item'){
+    btn.disabled=true; btn.innerHTML='道具生效中';
+  } else {
+    btn.disabled=true; btn.innerHTML='本程已结束';
+  }
+}
+
+function renderAll(){ renderTop(); renderBoardState(); renderWall(); renderToken(); renderItems(); renderPhaseHint(); renderLog(); }
+
+/* =========================================================
+   弹层
+   ========================================================= */
+function clearModalInline(){
+  const m=$('modal');
+  ['width','maxWidth','minWidth','height','maxHeight','minHeight','padding','margin']
+    .forEach(k=>{ m.style[k]=''; });
+}
+function showModal(node, wide){
+  const m=$('modal'); m.innerHTML=''; clearModalInline();
+  m.className='modal'+(wide?' wide':'');
+  m.appendChild(node); $('mask').classList.remove('hidden');
+  if(wide) m.classList.add('wide');
+}
+function closeModal(){
+  $('mask').classList.add('hidden');
+  $('modal').innerHTML=''; clearModalInline();
+  $('modal').className='modal';
+}
+
+function cardFaceHTML(c, cardId){
+  const color = SET_COLOR[c.set];
+  return `<div class="cardface" style="--tc:${color}">
+    <div class="cardimg" id="cardImgBox"></div>
+    <div class="cardtxt">
+      <span class="tag ${SET_CLASS[c.set]}">${c.set}</span>
+      <div style="font-size:16px;margin-bottom:6px">${c.title}</div>
+      <div>${c.text}</div>
+      <div class="src">${c.srcName || c.title}</div>
+    </div></div>`;
+}
+function fillCardImg(cardId, set){
+  const box=$('cardImgBox'); if(!box) return;
+  const ph = document.createElement('div');
+  ph.textContent='（卡面图待补）';
+  box.appendChild(imgOrFallbackList(ASSETS.cardIconList(cardId), '◇', SET_COLOR[set], ''));
+  if(box.children.length===0) box.appendChild(ph);
+}
+
+/* 抽到卡牌：先卡背 → 点「翻面」3D 翻转 → 点「收入图鉴」关闭
+   重游（已收录）直接显示正面，不再要求翻面。 */
+/* 卡背底图：专用 card_back_bg.* 优先；缺则把 card_back.png 当整面底图（此时隐藏印章避免重复）。
+   卡牌弹窗额外允许把 card_back.png 放进圆形印章；事件卡只显示文字印章。 */
+function applyCardBack(node, useSealImg){
+  const back = node.querySelector('.flip-back');
+  const seal = node.querySelector('.bk-seal');
+  if(!back) return;
+  const sealFill = (url)=>{
+    if(!seal || !useSealImg || !url) return;
+    tryImg(url, ok=>{
+      if(ok && seal && !seal.classList.contains('seal-hidden')){
+        seal.textContent=''; const im=document.createElement('img');
+        im.src=url; im.alt='卡背'; seal.appendChild(im);
+      }
+    });
+  };
+  tryImgList(ASSETS.cardBackBgList(), bg=>{
+    if(bg){
+      back.classList.add('has-bg');
+      back.style.backgroundImage=`url("${bg}")`;
+      sealFill(ASSETS.cardBack);
+    } else {
+      tryImg(ASSETS.cardBack, ok=>{
+        if(ok && back){
+          back.classList.add('has-bg');
+          back.style.backgroundImage=`url("${ASSETS.cardBack}")`;
+          if(seal) seal.classList.add('seal-hidden');   // 同一张图不再重复塞进印章
+        }
+      });
+    }
+  });
+}
+
+/* 暂无实际史料图片的图鉴卡：不显示「史料影像」入口。
+   19 新新电台时段 / 11 报纸有奖征答 / 15 节日橱窗
+   以后补齐图片，只需把卡号从这个集合里删掉，并把图片按 source_<卡号> 命名放进 assets。 */
+const NO_SOURCE_IMG = new Set([19, 11, 15]);
+const hasSourceImg = id => !NO_SOURCE_IMG.has(Number(id));
+
+/* 史料影像：叠一层在当前弹层之上 关闭后卡牌弹窗的翻面状态与按钮事件都不受影响
+   srcCap 只用于「图片下方这一行说明」；卡牌正面的说明仍读 srcName，两者不要混用。 */
+function openSourceLayer(cardId){
+  const c=CARDS[cardId];
+  const layer=document.createElement('div'); layer.className='src-layer';
+  layer.innerHTML=`<div class="src-in">
+      <div class="src-ttl">${c.title}　史料影像</div>
+      <div class="src-img" id="srcImg">史料影像待补</div>
+      <div class="src-cap">${c.srcCap || c.srcName || c.title}</div>
+      <div class="src-close">点击任意处关闭</div>
+    </div>`;
+  // 挂到 body 并用 fixed 定位：不受卡牌弹窗尺寸/overflow 裁剪
+  const host=document.body; if(!host) return;
+  host.appendChild(layer);
+  layer.onclick=()=>layer.remove();
+  tryImgList(ASSETS.sourceImg(cardId), url=>{
+    const box=$('srcImg');
+    if(url && box){ box.textContent=''; const im=document.createElement('img');
+      im.src=url; im.alt=c.title+' 史料影像'; box.appendChild(im); }
+  });
+}
+/* 纯文字入口：不加按钮外观 只有悬停/点击时变色 */
+function bindSourceLinks(root){
+  (root||document).querySelectorAll('.src-link').forEach(el=>{
+    el.onclick=e=>{ e.stopPropagation(); e.preventDefault(); openSourceLayer(Number(el.dataset.src)); };
+  });
+}
+
+function showCardModal(cardId, isNew){
+  const c = CARDS[cardId];
+  const color = SET_COLOR[c.set];
+  const back = `<div class="flip-face flip-back">
+      <div class="bk-seal">图</div>
+      <div class="bk-title">民国南京路广告图鉴</div>
+      <div class="bk-sub">第 ${cardId} 号 ${c.set}组 格 ${c.tile}</div>
+    </div>`;
+  const front = `<div class="flip-face flip-front">
+      <div class="ff-top">
+        <div class="ff-ic" id="ffIc">◇</div>
+        <div class="ff-txt">
+          <span class="tag ${SET_CLASS[c.set]}">${c.set}</span>
+          <div style="font-size:17px;margin-bottom:6px">${c.title}</div>
+          <div class="hint">第 ${cardId} 号卡 棋盘格 ${c.tile}</div>
+        </div>
+      </div>
+      <div class="ff-body">${c.text}</div>
+      ${hasSourceImg(cardId)?`<div class="ff-src"><span class="src-link" data-src="${cardId}">史料影像</span></div>`:''}
+    </div>`;
+  const node=document.createElement('div'); node.className='wide';
+  node.innerHTML = `<h2>${isNew?'✦ 新图鉴解锁':'已收录过的图鉴'}</h2>
+    <div class="sub">${isNew?'格 '+c.tile+' 第 '+cardId+' 号卡':'重游已收录格 +1 灵感'}</div>
+    <div class="flip ${isNew?'':'flipped'}" id="flipBox" style="--tc:${color}">
+      <div class="flip-in">${back}${front}</div>
+    </div>
+    <div class="hint" id="flipHint" style="margin-top:8px"></div>
+    <div class="btns"><button class="mbtn pri" id="mOk">${isNew?'翻面':'继续'}</button></div>`;
+  showModal(node, true);
+  bindSourceLinks(node);
+  // 正面卡图：缺图保留标题首字
+  const ic=$('ffIc');
+  tryImgList(ASSETS.cardIconList(cardId), url=>{
+    if(url && ic){ ic.textContent=''; const im=document.createElement('img'); im.src=url; im.alt=c.title; ic.appendChild(im); }
+  });
+  // 卡背：整面底图 + 可选圆形印章小图
+  applyCardBack(node, true);
+  if(!isNew){
+    $('mOk').onclick=()=>{ closeModal(); afterResolve(); };
+    return;
+  }
+  $('mOk').onclick=()=>{
+    const box=$('flipBox');
+    if(!box.classList.contains('flipped')){
+      box.classList.add('flipped');           // 触发 3D 翻转
+      $('mOk').textContent='收入图鉴 继续';
+      const fh=$('flipHint'); if(fh) fh.textContent='';
+      // 兜底：即使浏览器不支持 3D，按钮状态已改变，第二次点击必定能关闭
+    } else {
+      closeModal(); afterResolve();
+    }
+  };
+}
+
+/* 祝贺场景 */
+function showCelebration(setName, kind){
+  const c = CELEB[setName]; const color = SET_COLOR[setName];
+  const isFull = kind==='full';
+  const title = setName+'组 '+(isFull?'集齐':'探索里程碑');
+  const line  = isFull ? c.line : c.mile;
+  const node=document.createElement('div');
+  node.className='celeb'; node.style.setProperty('--tc',color);
+  node.innerHTML=`<div class="celeb-in">
+    <div class="sceneimg scene-fallback" id="sceneBox">${setName}组 ${isFull?'集齐':'探索里程碑'}</div>
+    <h2>${title}</h2>
+    <p>${line}</p>
+    <div class="hint" style="text-align:center;margin-top:8px">${isFull?'本组 '+c.totalLabel+' 张已全部收录':'同组已收录 3 张 继续走可集齐全组'}</div>
+    <div class="btns" style="justify-content:center"><button class="mbtn pri" id="cOk">继续</button></div>
+  </div>`;
+  showModal(node, true);
+  $('modal').classList.add('celeb-modal');
+  const boardEl=document.querySelector('.board-wrap');
+  if(boardEl){
+    const w=Math.min(Math.round(boardEl.getBoundingClientRect().width*5/7+40), window.innerWidth-40);
+    $('modal').style.width=w+'px'; $('modal').style.maxWidth=w+'px';
+  }
+  const box=$('sceneBox');
+  tryImgList(ASSETS.setScene(setName, kind), url=>{
+    if(url && box){
+      box.classList.remove('scene-fallback');
+      box.classList.add('has-img');
+      box.innerHTML=''; const i=document.createElement('img');
+      i.src=url; i.alt=title; box.appendChild(i);
+    }
+  });
+  $('cOk').onclick=()=>{ closeModal(); logMsg(`<b>${setName}组${isFull?'集齐':'达成探索里程碑'}！</b>`); runQueue(); };
+}
+
+/* 事件卡：与普通图鉴卡同款卡背 → 翻面 → 史实介绍，翻面后才结算效果 */
+function showEventModal(ev){
+  const back = `<div class="flip-face flip-back">
+      <div class="bk-seal">事</div>
+      <div class="bk-title">行业事件</div>
+      <div class="bk-sub">第 15 格 抽到的历史情境</div>
+    </div>`;
+  const front = `<div class="flip-face flip-front">
+      <div class="ff-top">
+        <div class="ff-ic" id="evIc">事</div>
+        <div class="ff-txt">
+          <span class="tag">行业事件</span>
+          <div style="font-size:17px;margin-bottom:6px">${ev.name}</div>
+          <div class="hint">本局效果 ${ev.text}</div>
+        </div>
+      </div>
+      <div class="ff-body">${ev.story || ev.src}</div>
+      <div class="ff-src">史料：${ev.src}</div>
+    </div>`;
+  const node=document.createElement('div'); node.className='wide';
+  node.innerHTML=`<h2>✦ 行业事件</h2>
+    <div class="sub">第 15 格 ${ev.id}</div>
+    <div class="flip" id="flipBox" style="--tc:var(--gold)">
+      <div class="flip-in">${back}${front}</div>
+    </div>
+    <div class="hint" id="flipHint" style="margin-top:8px"></div>
+    <div class="btns"><button class="mbtn pri" id="mOk">翻面</button></div>`;
+  showModal(node, true);
+  const ic=$('evIc');
+  tryImgList(ASSETS.eventIcon(ev.id), url=>{
+    if(url && ic){ ic.textContent=''; const im=document.createElement('img'); im.src=url; im.alt=ev.name; ic.appendChild(im); }
+  });
+  applyCardBack(node, false);
+  $('mOk').onclick=()=>{
+    const box=$('flipBox');
+    if(!box.classList.contains('flipped')){
+      box.classList.add('flipped');
+      $('mOk').textContent='结算 继续';
+      return;
+    }
+    const r = ev.fn(s);
+    applyInsp(r.insp, null);
+    logMsg(`事件【${ev.name}】：${r.msg}`);
+    closeModal(); afterResolve();
+  };
+}
+
+/* 结算页：放大版，已解锁卡显示图标 + 名称；含跨局累计图鉴 */
+function showFinal(){
+  inspSave(s.player.inspiration);      // 结余灵感带入下一程
+  const arch = archLoad().slice();
+  const node=document.createElement('div');
+  let wall='';
+  Object.entries(s.sets).forEach(([name,st])=>{
+    const tiles = TILES.filter(t=>t.set===name);
+    let slots='';
+    tiles.forEach(t=>{
+      const got = s.player.cards.includes(t.card);
+      const fresh = s.player.newCards.includes(t.card);
+      slots += `<div class="wslot ${got?'got':''} ${fresh?'fresh':''}" data-cid="${t.card}" data-got="${got?1:0}" style="--tc:${SET_COLOR[name]}" title="${CARDS[t.card].title}">
+        <div class="wic">${got?'◇':'?'}</div>
+        <div class="wnm">${got?CARDS[t.card].title:'未发现'}</div></div>`;
+    });
+    const miss = tiles.filter(t=>!s.player.cards.includes(t.card)).map(t=>CARDS[t.card].title);
+    wall += `<div class="wgroup big" style="--tc:${SET_COLOR[name]}">
+      <h4>${name}组 ${st.owned.length}/${st.total}${st.celebrated?' ✓ 已集齐':(st.milestone?' ◆ 里程碑':'')}</h4>
+      <div class="wslots">${slots}</div>
+      <div class="note">${miss.length? '还差：'+miss.join('、') : '本组已全部收录'}</div></div>`;
+  });
+  const laps = s.player.passStart||0;
+  const missArch = archMissNames();
+  const archTxt = missArch.length
+    ? '还缺：'+missArch.slice(0,8).join('、')+(missArch.length>8?' 等 '+missArch.length+' 张':'')
+    : '全部 19 张已收录 图鉴圆满';
+  node.innerHTML=`
+    <h2 class="final-title">这一程，走完了</h2>
+    <div class="final-sub">12 回合探索　身份 ${s.player.role}（${ROLES[s.player.role].diff}）　途经外滩 ${laps} 次</div>
+    <div class="arch-bar">
+      <div><span>累计图鉴（跨局继续）</span> <b id="archNum">${arch.length} / 19</b>
+        <div class="arch-miss" id="archMiss">${archTxt}</div></div>
+      <button class="mbtn" id="fClear" title="清空累计记录，从 0 张重开">清空累计图鉴</button>
+    </div>
+    ${archCodeHTML()}
+    <div class="wall big">${wall}</div>
+    <div class="final-stat">
+      <div>本程新解锁卡牌</div><div class="v">${s.player.newCards.length} 张</div>
+      <div>累计图鉴</div><div class="v">${arch.length} / 19</div>
+      <div>已达成里程碑（同组 3 张）</div><div class="v">${Object.values(s.sets).filter(x=>x.milestone).length} / 4 组</div>
+      <div>已集齐套组</div><div class="v">${Object.values(s.sets).filter(x=>x.celebrated).length} 组</div>
+      <div>本局共获得灵感</div><div class="v">${s.player.inspirationEarned}</div>
+      <div>剩余灵感</div><div class="v">${s.player.inspiration}</div>
+      <div>途经外滩路口</div><div class="v">${laps} 次</div>
+    </div>
+    <div class="btns"><button class="mbtn pri" id="fOk">再来一程</button></div>`;
+  showModal(node, true);
+  $('modal').classList.add('final-modal');
+  // 已解锁卡：用真实图标替换首字；缺图保留首字
+  node.querySelectorAll('.wslot[data-got="1"]').forEach(sl=>{
+    const cid = +sl.dataset.cid, box = sl.querySelector('.wic');
+    tryImgList(ASSETS.cardIconList(cid), url=>{
+      if(url && box){ box.textContent=''; const im=document.createElement('img'); im.src=url; im.alt=CARDS[cid].title; box.appendChild(im); }
+    });
+  });
+  bindArchCode();
+  $('fClear').onclick=()=>{
+    archClear(); refreshArchUI();
+    const t=$('archTip'); if(t){t.className='arch-tip ok';t.textContent='已清空，再来一程从 0 张开始。';}
+  };
+  $('fOk').onclick=()=>{
+    closeModal();
+    const r=roleLoad();
+    if(r) start(r);
+    else location.reload();
+  };
+}
+
+/* =========================================================
+   流程
+   ========================================================= */
+const queue = [];
+function runQueue(){
+  if(queue.length===0){ afterResolve(); return; }
+  const fn = queue.shift(); fn();
+}
+
+function rollDice(){ return 1+Math.floor(Math.random()*6); }
+
+/* 摸彩券：本回合掷骰前的状态快照。
+   退回重掷必须撤销这一回合已经结算的卡牌/灵感/套组/累计图鉴，否则可以反复刷卡。 */
+function takeTurnSnapshot(){
+  const p=s.player;
+  return {
+    pos:p.pos, inspiration:p.inspiration, inspirationEarned:p.inspirationEarned,
+    cards:p.cards.slice(), newCards:p.newCards.slice(),
+    passStart:p.passStart||0, doubledNext:p.doubledNext,
+    canRevisit:p.canRevisit, _revisitLeft:p._revisitLeft, extraSteps:p.extraSteps,
+    actCount:p.actCount, turnResolved:s.turnResolved,
+    phase:s.phase, unlocked:s.map.unlocked.slice(),
+    sets:Object.fromEntries(Object.entries(s.sets).map(([k,v])=>
+      [k,{owned:v.owned.slice(),celebrated:v.celebrated,milestone:v.milestone}])),
+    arch:archLoad().slice(), logLen:s.log.length, queueLen:queue.length
+  };
+}
+function restoreTurnSnapshot(snap){
+  const p=s.player;
+  p.pos=snap.pos; p.inspiration=snap.inspiration; p.inspirationEarned=snap.inspirationEarned;
+  p.cards=snap.cards.slice(); p.newCards=snap.newCards.slice();
+  p.passStart=snap.passStart; p.doubledNext=snap.doubledNext;
+  p.canRevisit=snap.canRevisit; p._revisitLeft=snap._revisitLeft;
+  p.extraSteps=snap.extraSteps; p.actCount=snap.actCount; p._die=null; p._toMove=0;
+  s.turnResolved=snap.turnResolved;
+  s.map.unlocked=snap.unlocked.slice();
+  Object.entries(snap.sets).forEach(([k,v])=>{
+    if(s.sets[k]) Object.assign(s.sets[k],
+      {owned:v.owned.slice(), celebrated:v.celebrated, milestone:v.milestone});
+  });
+  const a=archLoad();
+  for(let i=a.length-1;i>=0;i--){ if(!snap.arch.includes(a[i])) a.splice(i,1); }
+  archSave();
+  s.log.length=snap.logLen;
+  queue.length=snap.queueLen;
+  s.phase='moved';
+}
+
+/* 滚动 1—6 数字，约 0.6 秒后定格到预先算好的点数。
+   最终点数先确定再播放动画，逻辑结果不受动画影响；带防连点标记。 */
+function animateDie(finalD, done){
+  const el=$('die'); let n=0;
+  const tick=()=>{ el.dataset.face = String(1+Math.floor(Math.random()*6)); };
+  el.classList.add('rolling'); tick();
+  const t = setInterval(()=>{
+    n++; tick();
+    if(n>=11){
+      clearInterval(t);
+      el.classList.remove('rolling');
+      el.dataset.face = String(finalD);
+      el.classList.add('settled');
+      setTimeout(()=>el.classList.remove('settled'), 320);
+      done();
+    }
+  }, 55);
+}
+function doRoll(){
+  if(s.phase!=='roll' || s._rolling) return;
+  // 上一回合已结算完毕：点掷骰子直接进入下一回合，不再需要「结束本回合」
+  if(s.turnResolved){
+    if(s.round>=TOTAL_ROUNDS){ finishGame(); return; }
+    beginNextTurn();
+  }
+  clearMoveTimer();
+  s._turnSnap = takeTurnSnapshot();   // 本回合起点，供摸彩券退回重掷
+  s.turnResolved = false;
+  const d = rollDice();
+  s._rolling = true;
+  s.player.actCount = 1;
+  $('rollBtn').disabled = true;
+  animateDie(d, ()=>{
+    s._rolling = false;
+    logMsg(`掷出 <b>${d}</b> 点。`);
+    s.player._die = d;
+    s.player._toMove = d + s.player.extraSteps;
+    s.player.extraSteps = 0;
+    s.phase='moved';
+    renderItems(); renderPhaseHint();
+    stepMove();
+  });
+}
+
+/* 再探一次：玩家主动点击 重新掷骰 严格走对应点数 流水逐条记录 */
+function reExplore(){
+  if(!s || !s.turnResolved || s._rolling || s.player._toMove>0) return;
+  if(s.player.actCount>=MAX_ACTIONS || s.player.cards.length>=19) return;
+  if(!$('mask').classList.contains('hidden')) return;
+  s.turnResolved=false;
+  s.player.canRevisit=false;
+  clearMoveTimer();
+  const d=rollDice();
+  s._rolling=true;
+  $('rollBtn').disabled=true;
+  s.player.actCount++;
+  s.player._revisitLeft=Math.max(0, MAX_ACTIONS-s.player.actCount);
+  animateDie(d, ()=>{
+    s._rolling=false;
+    s.player._die=d;
+    s.player._toMove=d;
+    s.phase='moved';
+    logMsg(`再探一次 掷出 <b>${d}</b> 点 前进 ${d} 格。`);
+    renderAll(); renderPhaseHint();
+    stepMove();
+  });
+}
+
+let moveTimer = null;
+function clearMoveTimer(){ if(moveTimer){ clearTimeout(moveTimer); moveTimer=null; } }
+function stepMove(){
+  // 本局已结束：不再继续走，保证结算页是终态
+  if(s.phase==='over' || s._finalShown){ clearMoveTimer(); return; }
+  // 一格一格走；全部走完才结算落点（避免移动途中弹卡盖住后续移动）
+  clearMoveTimer();
+  if(s.player._toMove>0){
+    s.player._toMove--;
+    const nxt = (s.player.pos+1)%24;
+    s.player.pos = nxt;
+    renderToken();
+    if(nxt===0){ s.player.passStart=(s.player.passStart||0)+1; applyInsp(1, '经过起点'); }
+    renderTop();
+    // 最后一格走完立刻结算，不再多排一个 280ms 定时器：
+    // 那段时间里 phase 已是 moved 且 _toMove=0，玩家点「结束回合」会抢在
+    // 卡牌弹出前换回合，下一回合的 clearMoveTimer 就会把落点结算清掉。
+    if(s.player._toMove<=0){ arrive(); return; }
+    moveTimer = setTimeout(stepMove, 280);
+    return;
+  }
+  arrive();
+}
+
+function applyInsp(n, label, noDouble){
+  // 统一入口：正向可翻倍、负向扣减、下限 0；所有正向灵感都计入累计
+  if(n>0 && !noDouble && s.player.doubledNext){ n*=2; s.player.doubledNext=false; logMsg('增版广告生效，灵感 ×2！'); }
+  s.player.inspiration = Math.max(0, s.player.inspiration + n);
+  if(n>0) s.player.inspirationEarned += n;
+  if(label) logMsg(label + (n>=0 ? ` +${n} 灵感` : ` ${n} 灵感`));
+  renderTop(); renderItems();
+}
+
+function arrive(){
+  if(s.phase==='over' || s._finalShown) return;  // 结算页已排定，不再弹落点卡
+  const t = TILES[s.player.pos];
+  s.phase='moved';
+  if(t.card!==null){
+    const isNew = !s.player.cards.includes(t.card);
+    if(isNew){
+      s.player.cards.push(t.card);
+      s.player.newCards.push(t.card);   // 本程新解锁（结算页区分）
+      archAdd(t.card);                 // 写入累计图鉴 / 存档码
+      s.map.unlocked.push(t.id);
+      s.sets[t.set].owned.push(t.card);
+      logMsg(`解锁图鉴第 <b>${t.card}</b> 号：${CARDS[t.card].title}（${t.set}组 ${s.sets[t.set].owned.length}/${s.sets[t.set].total}）`);
+      checkSetBonus();
+    } else {
+      applyInsp(1, '旧地重游', true);
+      s.player.canRevisit = true;      // 由玩家主动决定是否再探，绝不偷偷加步数
+      renderAll();
+      afterResolve();
+      return;
+    }
+    s.player.canRevisit = false;
+    renderAll();
+    // 先弹卡；checkSetBonus 已把祝贺场景排进 queue，
+    // 卡牌关闭时 afterResolve 会接着弹出，顺序天然正确
+    showCardModal(t.card, true);
+    return;
+  }
+  // 功能格
+  if(t.type==='灵感'){ applyInsp(2, `落在【${t.name}】`); }
+  else if(t.type==='休息'){
+    if(t.id===0){ applyInsp(2,'停留在起点'); }
+    else if(t.id===12){ applyInsp(3,'落在茶室歇脚'); }
+  } else if(t.type==='事件'){
+    const ev = s.eventDeck.shift();
+    s.eventDeck.push(ev);
+    showEventModal(ev);
+    return;
+  }
+  renderAll();
+  afterResolve();
+}
+
+function checkSetBonus(){
+  for(const [name,st] of Object.entries(s.sets)){
+    // 里程碑：同组累计 3 张即触发（单局内可达，保证祝贺场景能被看到）
+    if(!st.milestone && st.owned.length>=3){
+      st.milestone = true;
+      queue.push(()=>showCelebration(name,'mile'));
+    }
+    // 完整集齐：该组全部卡牌
+    if(!st.celebrated && st.owned.length===st.total){
+      st.celebrated = true;
+      queue.push(()=>showCelebration(name,'full'));
+    }
+  }
+}
+
+/* 每次弹层关闭后调用：先跑队列（祝贺场景），队列空则回到回合末 */
+function finishGame(){
+  if(s._finalShown) return;
+  s._finalShown=true;
+  clearMoveTimer();          // 收掉可能还在跑的移动定时器
+  s.player._toMove=0;
+  s.phase='over';
+  renderPhaseHint();
+  setTimeout(showFinal, 250);
+}
+function afterResolve(){
+  renderAll();
+  if(s.player._toMove>0){ renderPhaseHint(); setTimeout(stepMove,200); return; }
+  if(queue.length>0){ const fn=queue.shift(); fn(); return; }
+  // 落点结算完毕 直接进入「可再次掷骰」状态 删掉「结束本回合」这一步
+  s.player._die=null;
+  if(s.round>=TOTAL_ROUNDS && s.player.actCount>=MAX_ACTIONS){ finishGame(); return; }
+  s.turnResolved = true;
+  s.player.canRevisit = s.player.actCount<MAX_ACTIONS && s.player.cards.length<19;
+  s.player._revisitLeft = Math.max(0, MAX_ACTIONS - s.player.actCount);
+  s.phase = 'roll';
+  renderPhaseHint();
+}
+
+/* 进入下一回合：由「掷骰子」按钮直接触发 无需单独的结束回合按钮 */
+function beginNextTurn(){
+  s.turnResolved = false;
+  s.player.usedItemThisTurn=false;
+  s.player.exchangedThisTurn=false;
+  s.player.extraSteps=0;
+  s.player.actCount=0;
+  s.player._revisitLeft=REVISIT_EXTRA;
+  s.player.canRevisit=false;
+  s.player._die=null;
+  s._turnSnap=null;            // 快照只对当前回合有效
+  s.round++;
+  s.phase='roll';
+  logMsg(`—— 第 ${s.round} 回合开始 ——${s.round===TOTAL_ROUNDS?'（最后一回合）':''}`);
+  renderAll();
+}
+
+/* =========================================================
+   道具
+   ========================================================= */
+function canUseItem(k){
+  // 随时可用、点击立即生效；不做时序门槛，避免「兑换了却点不动」
+  if(!s || !s.player) return {ok:false};
+  const p=s.player;
+  if(p.usedItemThisTurn) return {ok:false, reason:'本回合已使用过道具'};
+  if(s.phase==='over')   return {ok:false, reason:'本局已结束'};
+  if(s.player._toMove>0) return {ok:false, reason:'棋子前进中，稍等一下'};
+  // 摸彩券是「重掷」：必须先掷过本回合的骰子，才知道要退回哪里
+  if(k==='lottery' && !s._turnSnap) return {ok:false, reason:'请先掷骰再重掷'};
+  return {ok:true};
+}
+function useItem(k){
+  const i = s.player.items.indexOf(k);
+  if(i<0) return;
+  const c = canUseItem(k); if(!c.ok) return;
+  clearMoveTimer();
+  s.player.items.splice(i,1);
+  s.player.usedItemThisTurn = true;
+  if(k==='lottery'){
+    const snap = s._turnSnap;
+    restoreTurnSnapshot(snap);           // 撤销本回合已结算的卡/灵感/套组/累计图鉴
+    s.turnResolved = false;              // 重掷进行中 不允许同时出现「再探一次」
+    s.player.actCount = 1;               // 重掷仍算本回合第 1 次行动
+    const from = s.player.pos;
+    logMsg(`使用【摸彩券】，退回格 <b>${from}</b> 重掷，本回合已获得的卡牌与灵感撤销。`);
+    renderAll(); renderToken(false);
+    s._rolling=true; $('rollBtn').disabled=true;
+    const d=rollDice();
+    animateDie(d, ()=>{
+      s._rolling=false;
+      logMsg(`重掷 <b>${d}</b> 点，从格 ${from} 前进 ${d} 格。`);
+      s.player._die=d;
+      s.player._toMove=d;
+      s.phase='moved';
+      s._turnSnap=null;                  // 本回合道具已用，不再允许二次回退
+      renderItems(); renderPhaseHint();
+      stepMove();
+    });
+  } else if(k==='rickshaw'){
+    s.player._toMove += 2;
+    logMsg(`使用【黄包车】，额外前进 2 格。`);
+    s.phase='moved';
+    renderAll();
+    moveTimer = setTimeout(stepMove, 200);
+  } else if(k==='extraPage'){
+    s.player.doubledNext = true;
+    logMsg(`使用【增版广告】，下一次获得的灵感 ×2。`);
+    renderAll();
+  }
+}
+function exchangeItem(k){
+  const p=s.player, v=ITEMS[k];
+  if(p.inspiration<v.cost || p.items.length>=3 || p.exchangedThisTurn) return;
+  p.inspiration -= v.cost;
+  p.items.push(k);
+  p.exchangedThisTurn = true;
+  logMsg(`兑换道具【${v.name}】，花费 ${v.cost} 灵感。`);
+  renderAll();
+}
+
+/* =========================================================
+   调试面板
+   ========================================================= */
+function renderDbg(){
+  if(!s || !s.player) return;   // 开局身份弹层期间 s 尚未初始化
+  const p=s.player;
+  $('dbgPre').textContent =
+`回合   ${s.round}/${TOTAL_ROUNDS}   阶段 ${s.phase}
+位置   格${p.pos} ${TILES[p.pos].name}
+灵感   ${p.inspiration}（累计 ${p.inspirationEarned}）
+图鉴   ${p.cards.length}/19  [${p.cards.join(', ')}]
+身份   ${p.role} / ${p.stance}
+套组   ${Object.entries(s.sets).map(([n,v])=>n+' '+v.owned.length+'/'+v.total+(v.celebrated?'✓':(v.milestone?'◆':''))).join(' | ')}
+道具   [${p.items.join(', ')}]  本回合用过:${p.usedItemThisTurn} 换过:${p.exchangedThisTurn}
+待移动 ${p._toMove}   队列 ${queue.length}
+日志   ${s.log.length} 条`;
+}
+function dbgJump(id){
+  if(s.phase!=='roll') return;
+  s.player.pos=id; s.player._die=1; s.player._toMove=0; s.phase='moved';
+  logMsg(`【调试】直接跳到格 ${id}。`);
+  renderToken(); renderAll(); setTimeout(arrive,120);
+}
+function bindDbg(){
+  document.querySelectorAll('#dbg .acts button[data-jump]').forEach(b=>{
+    b.onclick=()=>dbgJump(Number(b.dataset.jump));
+  });
+  $('dbgFill').onclick=()=>{
+    // 填满玩家当前所处格子所属套组（差哪些补哪些）
+    const t=TILES[s.player.pos]; if(!t.set) return;
+    const st=s.sets[t.set];
+    TILES.filter(x=>x.set===t.set).forEach(x=>{
+      if(!s.player.cards.includes(x.card)){
+        s.player.cards.push(x.card); s.map.unlocked.push(x.id); st.owned.push(x.card);
+      }
+    });
+    checkSetBonus();
+    logMsg(`【调试】填满 ${t.set}组。`);
+    renderAll();
+    if(queue.length) runQueue();
+  };
+  $('dbgInsp').onclick=()=>{ s.player.inspiration+=10; s.player.inspirationEarned+=10; renderAll(); };
+  $('dbgEnd').onclick=()=>{ s.round=12; renderAll(); logMsg('【调试】跳到第 12 回合。'); };
+  $('dbgReset').onclick=()=>location.reload();
+}
+
+/* =========================================================
+   开局
+   ========================================================= */
+/* ---------- 大封面页：两种模式入口 ---------- */
+function showCover(){
+  const node=document.createElement('div');
+  node.innerHTML=`
+    <div class="cover-hero" id="coverHero">
+      <div class="cover-ph"><b>民国南京路广告图鉴</b>封面图待补 assets/cover.png</div>
+    </div>
+    <div class="cover-bottom">
+      <h1>民国南京路广告图鉴</h1>
+      <div class="slogan">民国上海南京路广告</div>
+      <div class="mode-row">
+        <button class="mode-btn" id="mExplore">掷骰探索<small>12 回合探索南京路</small></button>
+        <button class="mode-btn" id="mBrowse">图鉴浏览<small>点击卡牌查看科普</small></button>
+      </div>
+    </div>`;
+  showModal(node);
+  $('modal').classList.add('cover-modal');
+  tryImgList(ASSETS.coverList(), url=>{
+    const cb=$('coverHero');
+    if(url && cb){
+      cb.classList.add('has-img');
+      cb.innerHTML=''; const im=document.createElement('img');
+      im.src=url; im.alt='封面'; cb.appendChild(im);
+    }
+  });
+  $('mExplore').onclick=()=>{ closeModal(); showWelcome(); };
+  $('mBrowse').onclick=()=>{ closeModal(); showGallery('cover'); };
+}
+
+/* ---------- 图鉴浏览：19 张卡任意点开读科普 ---------- */
+function showGallery(from){
+  const node=document.createElement('div');
+  const arch=archLoad();
+  let grid='';
+  ['纸媒','户外','零售','新媒介'].forEach(name=>{
+    grid += `<div class="gal-group">${name}组</div>`;
+    Object.entries(CARDS).filter(([,c])=>c.set===name).forEach(([id,c])=>{
+      const got=arch.includes(Number(id));
+      grid += `<div class="gal-flip ${got?'got':''}" data-cid="${id}" style="--tc:${SET_COLOR[name]}" title="点击翻面查看科普">
+        <div class="gal-flip-in">
+          <div class="gal-face front">
+            <div class="g-ic" data-ic="${id}">◇</div>
+            <div class="g-nm">${c.title}</div>
+            <div class="g-tag">${got?'已收录':'未发现'}</div>
+          </div>
+          <div class="gal-face back">
+            <div class="gal-back-ttl">${c.title}</div>
+            <div class="gal-back-body">${c.text}</div>
+            ${hasSourceImg(id)?`<div class="gal-back-src"><span class="src-link" data-src="${id}">史料影像</span></div>`:''}
+          </div>
+        </div></div>`;
+    });
+  });
+  node.innerHTML=`<h2>广告图鉴</h2><div class="sub">已收录 ${arch.length} / 19</div>
+    <div class="gal-grid">${grid}</div>
+    <div class="btns"><button class="mbtn pri" id="gBack">${from==='cover'?'返回封面':'继续游戏'}</button></div>`;
+  showModal(node);
+  $('modal').classList.add('gallery-modal');
+  node.querySelectorAll('.gal-flip').forEach(b=>{
+    b.onclick=()=>b.classList.toggle('flipped');
+  });
+  bindSourceLinks(node);
+  node.querySelectorAll('[data-ic]').forEach(box=>{
+    const id=Number(box.dataset.ic), c=CARDS[id];
+    tryImgList(ASSETS.cardIconList(id), url=>{
+      if(url){ box.textContent=''; const im=document.createElement('img'); im.src=url; im.alt=c.title; box.appendChild(im); }
+    });
+  });
+  $('gBack').onclick=()=>{ closeModal(); if(from==='cover') showCover(); };
+}
+function showCardFront(cardId, from, backTo){
+  const c=CARDS[cardId];
+  const node=document.createElement('div');
+  node.innerHTML=`<h2>${c.title}</h2>
+    <div class="sub">第 ${cardId} 号 ${c.set}组 格 ${c.tile} ${archLoad().includes(cardId)?'已收录':'未发现'}</div>
+    ${cardFaceHTML(c, cardId)}
+    <div class="btns"><button class="mbtn pri" id="cBack">返回图鉴</button></div>`;
+  showModal(node, true);
+  fillCardImg(cardId, c.set);
+  $('cBack').onclick=()=>{ closeModal(); showGallery(from); };
+}
+
+/* ---------- 欢迎页：封面 + 玩法说明 + 累计进度 ---------- */
+function showWelcome(){
+  const node=document.createElement('div');
+  node.className='welcome';
+  const a=archLoad();
+  node.innerHTML=`
+    <div class="welcome-body">
+      <h1>玩法说明</h1>
+      <div class="lead">民国上海南京路广告</div>
+      <div class="rules">
+        <ol>
+          <li>玩家选择身份解锁初始灵感值与难度，共计12 回合探索民国时期上海南京路。</li>
+          <li>每回合掷骰前进，停在广告格即可解锁一张图鉴卡。</li>
+          <li>停在灵感格、茶室、起点玩家可获得灵感值；停在事件格则随机抽一张历史情境卡。</li>
+          <li>灵感值可兑换摸彩券 / 黄包车 / 增版广告，用来调整落点或放大收益。</li>
+          <li>同组收满 3 张触发探索里程碑，收满整组触发集齐祝贺。</li>
+          <li>玩家可在前一局基础上继续探索集卡，直至全部集齐。</li>
+        </ol>
+      </div>
+      <div class="arch-line" id="welcomeArch">累计图鉴 ${a.length} / 19</div>
+      ${archCodeHTML()}
+      <div class="btns" style="justify-content:center">
+        <button class="mbtn" id="wClear">清空累计图鉴</button>
+        <button class="mbtn pri" id="wStart">开始探索</button>
+      </div>
+    </div>`;
+  showModal(node);
+  $('modal').classList.add('welcome');
+  bindArchCode();
+  $('wClear').onclick=()=>{
+    archClear(); refreshArchUI();
+    const t=$('archTip'); if(t){t.className='arch-tip ok';t.textContent='已清空，从 0 张开始';}
+  };
+  $('wStart').onclick=()=>{
+    closeModal();
+    const r=roleLoad();
+    if(r) start(r);            // 身份已定：不再出现选择身份页面
+    else pickRole(false);
+  };
+}
+
+function pickRole(change){
+  const node=document.createElement('div');
+  node.innerHTML=`<h2>选择你的身份</h2>
+    <div class="sub">${change?'更换身份会重新开启一程，累计图鉴保留':'身份决定初始灵感与难度'}</div>
+    <div id="roleBox" style="display:flex;flex-direction:column;gap:8px"></div>`;
+  showModal(node);
+  const box=$('roleBox');
+  Object.entries(ROLES).forEach(([name,r])=>{
+    const b=document.createElement('button');
+    b.className='role-btn';
+    b.innerHTML=`<span><b>${name}</b> <span class="cnt">${r.stance} ${r.diff}</span></span>
+                 <span class="cost">初始 ${r.insp} 灵感</span>`;
+    b.onclick=()=>{ roleSave(name); closeModal(); start(name); };
+    box.appendChild(b);
+  });
+}
+function start(role){
+  clearMoveTimer();            // 清掉上一程可能还在跑的移动定时器
+  queue.length = 0;            // 清掉未弹完的祝贺队列
+  s = newState(role);
+  s.player._toMove = 0;
+  s.eventDeck = EVENTS.slice().sort(()=>Math.random()-0.5);
+  buildBoard(); renderAll(); renderToken(false); renderTokenIcon();
+  logMsg(`开局：身份 <b>${role}</b>（${ROLES[role].stance}，${ROLES[role].diff}），初始 ${ROLES[role].insp} 灵感。`);
+  const carried = s.player.cards.length;
+  logMsg(carried
+    ? `累计图鉴带入 <b>${carried} / 19</b> 张，已收录的格子保持点亮，本程只需补剩下的卡。`
+    : '累计图鉴为空，从 0 张开始。');
+  logMsg('规则：掷骰前进，踩到未点亮的格子解锁图鉴卡；已点亮的格子 +1 灵感。集齐套组弹出祝贺场景。');
+}
+
+/* 按钮点击动效：按下缩小（:active）+ 松开 pop 放大回弹；burst 粒子效果暂不做 */
+document.addEventListener('click', e=>{
+  const b = e.target && e.target.closest ? e.target.closest('button') : null;
+  if(!b || b.disabled) return;
+  b.classList.remove('pop');
+  void b.offsetWidth;               // 强制重排，连续点击也能重播
+  b.classList.add('pop');
+  setTimeout(()=>b.classList.remove('pop'), 280);
+}, true);
+
+function boot(){
+  $('rollBtn').onclick = doRoll;
+  $('reBtn').onclick = reExplore;
+  $('logBtn').onclick = showLog;
+  $('galleryBtn').onclick = ()=>showGallery('game');
+  $('idChange').onclick = ()=>pickRole(true);
+  $('gearBtn').onclick = ()=>$('dbg').classList.toggle('hidden');
+  buildBoard();          // 封面/欢迎页阶段棋盘与底图也已就位 不依赖开局
+  bindDbg();
+  showCover();
+  setInterval(renderDbg, 400);
+}
+let errTimer=null;
+window.onerror = function(msg,url,line,col,err){
+  const box=$('err');
+  let real = err && err.message ? err.message : msg;
+  if(real==='Script error.' || !real) real='浏览器隐藏了错误细节（file:// 直接打开时常见）；若页面仍能正常游玩，可忽略此提示';
+  box.style.display='block';
+  box.innerHTML='<b>出错了：</b>'+real+'（行 '+line+'）'+(err&&err.stack?'<br>'+String(err.stack).slice(0,260):'');
+  clearTimeout(errTimer);
+  errTimer=setTimeout(()=>{ box.style.display='none'; }, 8000);  // 8 秒后自动收起，不再常驻
+  return false;
+};
+boot();
+</script>
+</body>
+</html>
